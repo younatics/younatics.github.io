@@ -2,11 +2,28 @@
   "applinks": {
     "details": [
       {
-        "appIDs": ["4G7K3CN2JU.com.younatics.daynest"],
+        "appIDs": [
+          "4G7K3CN2JU.com.younatics.daynest"
+        ],
         "components": [
           {
             "/": "/apps/daynest/invite/*",
             "comment": "Daynest invite links open the app instead of the web landing page"
+          }
+        ]
+      },
+      {
+        "appIDs": [
+          "4G7K3CN2JU.com.anvil.pawday"
+        ],
+        "components": [
+          {
+            "/": "/apps/pawday/p/*",
+            "comment": "댕오늘 place links open the app; the page is the install landing"
+          },
+          {
+            "/": "/apps/pawday/e/*",
+            "comment": "댕오늘 event links"
           }
         ]
       }
