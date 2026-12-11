@@ -14,7 +14,7 @@
   --paper: #f3f7f6; --card: #ffffff; --ink: #10303a; --ink2: #55717a; --line: #d5e0de;
   --sea: #cfe4e8; --land: #f1ecdc; --coast: #a9bdb3; --reef: #7fb7bf;
   --route: #d4431c; --on-route: #ffffff; --rec: #17735a; --link: #0b6a86;
-  --warn: #8a5200; --warn-bg: #fff1cf; --warn-line: #e0a020; --sign: #0a6a4c;
+  --warn: #8a5200; --warn-bg: #fff1cf; --warn-line: #e0a020; --sign: #0a6a4c; --eat: #a12c6b; --bed: #3d4fb0;
   --font-body: "IBM Plex Sans KR", system-ui, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
   --font-sign: "Barlow Condensed", "IBM Plex Sans KR", system-ui, sans-serif;
 }
@@ -23,7 +23,7 @@
     --paper: #0c181d; --card: #13242b; --ink: #e3eeec; --ink2: #97b0b3; --line: #24383f;
     --sea: #0a222c; --land: #1d3837; --coast: #40615c; --reef: #2f6d78;
     --route: #ff8259; --on-route: #2a0f06; --rec: #58c9a2; --link: #7cc7de;
-    --warn: #ffc766; --warn-bg: #33270c; --warn-line: #c98f1b; --sign: #0d7a58;
+    --warn: #ffc766; --warn-bg: #33270c; --warn-line: #c98f1b; --sign: #0d7a58; --eat: #f08cc0; --bed: #9aa8ff;
     color-scheme: dark;
   }
 }
@@ -31,7 +31,7 @@
   --paper: #0c181d; --card: #13242b; --ink: #e3eeec; --ink2: #97b0b3; --line: #24383f;
   --sea: #0a222c; --land: #1d3837; --coast: #40615c; --reef: #2f6d78;
   --route: #ff8259; --on-route: #2a0f06; --rec: #58c9a2; --link: #7cc7de;
-  --warn: #ffc766; --warn-bg: #33270c; --warn-line: #c98f1b; --sign: #0d7a58;
+  --warn: #ffc766; --warn-bg: #33270c; --warn-line: #c98f1b; --sign: #0d7a58; --eat: #f08cc0; --bed: #9aa8ff;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -77,6 +77,11 @@ h1 { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -.01em; text-
 .pin.rec span { transform: scale(.82); background: var(--card); color: var(--rec); border-color: var(--rec); font-size: 12px; }
 #map.focus .pin:not(.on) span { opacity: .22; }
 #map.norec .pin.rec { display: none; }
+.pin.eat span, .pin.bed span { width: max-content; min-width: 30px; height: 22px; padding: 0 6px; border-radius: 11px; background: var(--c); color: var(--card); font: 700 11.5px/1 var(--font-body); }
+.pin.eat span { transform: translate(calc(-100% + 10px), 20px); }
+.pin.bed span { transform: translate(14px, 20px); }
+.pin.eat:not(.on), .pin.bed:not(.on), #map.noeat .pin.eat, #map.nobed .pin.bed, .list.noeat .eat, .list.nobed .bed { display: none; }
+.eat, [data-layer="eat"] { --c: var(--eat); } .bed, [data-layer="bed"] { --c: var(--bed); } [data-layer="rec"] { --c: var(--rec); }
 .list.norec .recs, .list.norec .recs-h { display: none; }
 .town span { position: absolute; left: 13px; top: -7px; white-space: nowrap; font: 500 11px/14px var(--font-body); color: var(--ink2); text-shadow: 0 0 3px var(--sea), 0 0 3px var(--sea), 0 0 3px var(--sea); }
 .town.left span { left: auto; right: 13px; }
@@ -89,12 +94,14 @@ h1 { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -.01em; text-
 .leaflet-container .leaflet-control-attribution, .leaflet-control-scale-line { background: transparent; color: var(--ink2); border-color: var(--ink2); font-size: 10px; text-shadow: none; }
 .pop strong { display: block; font-size: 14.5px; }
 .pop p { margin: 4px 0 0; }
-.legend { position: absolute; z-index: 500; right: 8px; top: 8px; max-width: calc(100% - 62px); display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 2px 10px; padding: 3px 4px 3px 9px; border-radius: 17px; background: var(--card); border: 1px solid var(--line); font-size: 11.5px; color: var(--ink2); pointer-events: none; }
-.legend i { display: inline-block; width: 16px; margin-right: 5px; vertical-align: middle; border-top: 3px solid var(--route); }
-.legend i.soft { border-top: 3px dotted var(--route); }
-.legend i.air { border-top: 2px dashed var(--route); }
-.legend button { min-height: 28px; padding: 0 10px; border: 1.5px solid var(--rec); border-radius: 14px; background: var(--rec); color: var(--card); font-size: 11.5px; font-weight: 600; pointer-events: auto; }
-.legend button[aria-pressed="false"] { background: var(--card); color: var(--rec); }
+.legend { position: absolute; z-index: 500; right: 8px; top: 8px; display: flex; gap: 4px; }
+.legend button { min-height: 30px; padding: 0 11px; border: 1.5px solid var(--c); border-radius: 15px; background: var(--c); color: var(--card); font-size: 12px; font-weight: 600; box-shadow: 0 1px 3px rgba(0, 0, 0, .2); }
+.legend button[aria-pressed="false"] { background: var(--card); color: var(--c); }
+.key { position: absolute; z-index: 500; left: 8px; bottom: 30px; display: flex; gap: 10px; padding: 2px 9px; border-radius: 12px; background: var(--card); border: 1px solid var(--line); font-size: 11px; color: var(--ink2); pointer-events: none; }
+.key i { display: inline-block; width: 16px; margin-right: 5px; vertical-align: middle; border-top: 3px solid var(--route); }
+.key i.soft { border-top: 3px dotted var(--route); }
+.key i.air { border-top: 2px dashed var(--route); }
+.pop .col { flex-direction: column; align-items: stretch; }
 
 /* 일정 */
 h2 { margin: 0; font-size: 17px; font-weight: 700; text-wrap: balance; }
@@ -144,9 +151,20 @@ h3 { margin: 18px 0 6px; font-size: 13px; font-weight: 600; color: var(--ink2); 
 .src { margin-top: 5px; font-size: 11.5px; color: var(--ink2); }
 .src a { color: inherit; }
 .stay { margin: 0; padding: 9px 12px; border-radius: 8px; background: var(--card); border: 1px solid var(--line); font-size: 14px; }
-.stop.flash .name { animation: flash 1.6s ease-out; }
+.shelf-h { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 7px; margin: 18px 0 0; font-size: 14.5px; }
+.shelf-h::before { content: ""; width: 10px; height: 10px; border-radius: 3px; background: var(--c); }
+.shelf-h small { flex: 1 1 100%; font-weight: 400; font-size: 12.5px; color: var(--ink2); }
+.shelf { display: flex; gap: 8px; margin: 8px -16px 0; padding: 0 16px 6px; list-style: none; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-left: 16px; }
+.card { flex: 0 0 min(80%, 280px); display: flex; flex-direction: column; scroll-snap-align: start; padding: 10px 12px 11px; border: 1px solid var(--line); border-top: 3px solid var(--c); border-radius: 10px; background: var(--card); }
+.card .where { font-size: 12px; color: var(--ink2); }
+.tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.tags span { padding: 0 7px; border-radius: 9px; background: var(--paper); font-size: 11.5px; font-weight: 500; }
+.card .note { flex: 1; margin-top: 6px; }
+.shelf + .stay { margin-top: 16px; }
+@media (min-width: 900px) { .shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); margin: 8px 0 0; padding: 0; overflow: visible; } }
+.flash .name { animation: flash 1.6s ease-out; }
 @keyframes flash { from { background: var(--warn-bg); } to { background: transparent; } }
-@media (prefers-reduced-motion: reduce) { .stop.flash .name { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .flash .name { animation: none; } }
 </style>
 </head>
 <body>
@@ -159,11 +177,11 @@ h3 { margin: 18px 0 6px; font-size: 13px; font-weight: 600; color: var(--ink2); 
   <div class="mapwrap" data-uncommentable>
     <div id="map" role="application" aria-label="여행 지도"></div>
     <div class="legend">
-      <span><i></i>자동차</span>
-      <span><i class="soft"></i>배와 섬 투어</span>
-      <span><i class="air"></i>비행</span>
-      <button type="button" id="rec" aria-pressed="true">★ 추천 장소</button>
+      <button type="button" data-layer="rec" aria-pressed="true">★ 추천</button>
+      <button type="button" data-layer="eat" aria-pressed="true">밥집</button>
+      <button type="button" data-layer="bed" aria-pressed="true">숙소</button>
     </div>
+    <div class="key"><span><i></i>차</span><span><i class="soft"></i>배</span><span><i class="air"></i>비행</span></div>
   </div>
   <main class="list" id="list"></main>
 </div>
@@ -176,6 +194,23 @@ h3 { margin: 18px 0 6px; font-size: 13px; font-weight: 600; color: var(--ink2); 
 
 /* ── 일정 데이터. 고칠 때는 여기만 고친다. ll 은 [위도, 경도], at 은 다른 항목의 핀을 같이 쓴다는 뜻이다. ── */
 const SRC = {
+  toNoosaEat: ["timeout.com 누사 맛집", "https://timeout.com/australia/restaurants/best-restaurants-in-noosa"],
+  gtNoosa: ["gourmettraveller.com.au", "https://www.gourmettraveller.com.au/dining-out/best-restaurants-noosa/"],
+  toNoosaStay: ["timeout.com 누사 숙소", "https://www.timeout.com/australia/hotels/best-hotels-in-noosa"],
+  visitNoosa: ["visitnoosa.com.au", "https://visitnoosa.com.au/products/fairshore-apartments"],
+  newIdea: ["newidea.com.au", "https://www.newidea.com.au/travel/best-noosa-hotels/"],
+  toSunshine: ["timeout.com 선샤인코스트 맛집", "https://timeout.com/australia/restaurants/best-restaurants-on-the-sunshine-coast"],
+  vscMaleny: ["visitsunshinecoast.com 멜레니", "https://www.visitsunshinecoast.com/guide/where-to-eat-in-maleny"],
+  vscHinter: ["visitsunshinecoast.com 힌터랜드", "https://www.visitsunshinecoast.com/guide/taste-the-flavours-of-the-sunshine-coast-hinterland"],
+  atMool: ["australiantraveller.com 물룰라바 숙소", "https://australiantraveller.com/qld/sunshine-coast/mooloolaba-accommodation"],
+  atHerveyEat: ["australiantraveller.com 허비베이 맛집", "https://www.australiantraveller.com/qld/fraser-coast/hervey-bay/best-hervey-bay-restaurants/"],
+  atHerveyStay: ["australiantraveller.com 허비베이 숙소", "https://www.australiantraveller.com/qld/fraser-coast/hervey-bay/best-hervey-bay-accommodation/"],
+  twHotels: ["tourismwhitsundays.com.au 호텔", "https://www.tourismwhitsundays.com.au/blog/top-hotels-in-airlie-beach"],
+  twApts: ["tourismwhitsundays.com.au 아파트", "https://www.tourismwhitsundays.com.au/blog/airlie-beach-top-apartment-stays"],
+  atAirlieEat: ["australiantraveller.com 에얼리 맛집", "https://australiantraveller.com/qld/the-whitsundays/airlie-beach/airlie-beach-restaurants"],
+  swAirlieEat: ["sailing-whitsundays.com 맛집", "https://sailing-whitsundays.com/article/top-airlie-beach-restaurants"],
+  racq: ["racq.com.au", "https://www.racq.com.au/articles/road-trip/queensland-best-roadside-stops-summer-road-trip"],
+  gwh: ["opentable.com.au", "https://opentable.com.au/r/the-great-western-hotel-rockhampton"],
   skydive: ["skydive.com.au", "https://skydive.com.au/locations/noosa"],
   noosaWalk: ["parks.qld.gov.au", "https://parks.qld.gov.au/parks/noosa/journeys/coastal-walk"],
   noosaSafe: ["parks.qld.gov.au", "https://parks.qld.gov.au/parks/noosa/visiting-safely"],
@@ -222,7 +257,7 @@ const DAYS = [
     warn: [
       { t: "밤 운전 10시간이 이 일정에서 가장 위험해요", b: "16시에 떠나 쉬는 시간을 넣으면 새벽 2–3시에 도착해요. 퀸즐랜드 정부는 2시간마다 15분씩 쉬고 하루 10시간 넘게 운전하지 말라고 안내해요. 해 질 녘에는 캥거루가 많이 움직이고 소가 길에 서 있기도 해요. 운전을 나눠 맡고, Day 5 아침 투어 집합 시간도 같이 봐요.", src: [SRC.drive, SRC.tired, SRC.longTrip] },
     ] },
-  { n: 5, dow: "토", title: "휘트선데이 첫날", stay: "Airlie Beach",
+  { n: 5, dow: "토", title: "휘트선데이 첫날", stay: "Airlie Beach. 숙소 후보는 Day 4에 있어요.",
     warn: [
       { t: "11월부터 5월은 해파리 철이에요", b: "이때는 Whitehaven에서도 스팅어 슈트를 입길 권해요. 투어에서 빌려주는지 예약할 때 확인해요.", src: [SRC.stinger, SRC.suits] },
     ] },
@@ -318,6 +353,63 @@ const BOOK = [
 
 /* 지도에 그리는 선. 길 모양은 대략이고, 실제 길 안내는 표지판을 눌러 구글 지도로 본다. */
 const arc = (a, b, c) => Array.from({ length: 25 }, (_, i) => { const t = i / 24, u = 1 - t; return [u * u * a[0] + 2 * u * t * c[0] + t * t * b[0], u * u * a[1] + 2 * u * t * c[1] + t * t * b[1]]; });
+/* 밥집과 숙소 후보. 가격 표시($)는 출처가 매긴 등급이고, 지도에는 동네마다 핀 하나로 묶어 그린다. */
+const AREAS = {
+  hastings: ["누사 Hastings St", -26.3872, 153.0910], noosaville: ["누사빌", -26.4010, 153.0710], eumundi: ["유먼디", -26.4765, 152.9517],
+  montville: ["몬트빌", -26.6811, 152.8764], maleny: ["멜레니", -26.7590, 152.8505], mooloolaba: ["물룰라바", -26.6810, 153.1195],
+  scarness: ["허비베이 Scarness", -25.2835, 152.8551], torquay: ["허비베이 Torquay", -25.2843, 152.8640], urangan: ["허비베이 Urangan", -25.2930, 152.9080],
+  miriamvale: ["미리엄 베일", -24.3287, 151.5620], rockhampton: ["록햄프턴", -23.3855, 150.5143], airlie: ["에얼리 비치", -20.2690, 148.7208], cannonvale: ["캐논베일", -20.2735, 148.6979],
+};
+const TIPS = {
+  eat: { 4: "밤에는 식당이 닫을 수 있어요. 떠나기 전에 허비베이에서 먹고 간식을 챙기는 편이 안전해요.", 5: "투어에서 돌아와 먹는 저녁 기준이에요.", 6: "공항 가기 전 아침 기준이에요." },
+  bed: { 1: "네 명이면 2베드룸 아파트 한 채가 방 두 개보다 편해요. 가격은 날짜마다 달라 적지 않았어요.", 2: "물룰라바 기준이에요. 누사에서 이틀 묵으면 짐을 안 싸도 되고 Day 3 운전이 짧아져요. 대신 Day 2 저녁에 돌아오는 길이 길어요.", 3: "2일 투어를 고르면 섬 안에서 자는 상품인지 먼저 확인해요.", 4: "Day 4, 5 이틀 묵어요. 새벽 2~3시 도착이라 늦은 체크인 방법을 예약할 때 꼭 물어봐요." },
+};
+const SPOTS = [
+  { id: "e-bettys", day: 1, kind: "eat", area: "hastings", name: "Betty's Burgers", where: "50 Hastings St", tags: ["버거", "$"], note: "누사에서 시작한 버거 가게예요. 포장해서 메인비치에서 먹기 좋아요.", q: "Betty's Burgers Noosa Heads", src: [SRC.toNoosaEat] },
+  { id: "e-elcap", day: 1, kind: "eat", area: "hastings", name: "El Capitano Pizzeria & Bar", where: "52 Hastings St", tags: ["피자", "$"], note: "사워도우를 72시간 발효해 굽는 피자집이에요.", q: "El Capitano Pizzeria Noosa Heads", src: [SRC.toNoosaEat] },
+  { id: "e-bangbang", day: 1, kind: "eat", area: "hastings", name: "Bang Bang Noosa", where: "32 Hastings St, The Sebel 안", tags: ["동남아풍 아시안", "$$"], note: "여럿이 나눠 먹는 코스 메뉴가 있어요.", q: "Bang Bang Noosa", src: [SRC.toNoosaEat] },
+  { id: "e-season", day: 1, kind: "eat", area: "hastings", name: "Season Restaurant", where: "25 Hastings St", tags: ["해산물", "$$–$$$"], note: "Laguna Bay가 보이는 해변 식당이에요. Time Out이 특별한 날에 갈 곳으로 꼽았어요.", q: "Season Restaurant Noosa Heads", src: [SRC.toNoosaEat] },
+  { id: "e-sumyung", day: 1, kind: "eat", area: "noosaville", name: "Sum Yung Guys", where: "누사빌 205 Weyba Rd", tags: ["모던 아시안", "$$"], note: "두 매체가 함께 꼽았어요. 손으로 늘린 로티와 새우 토스트가 이름났어요.", q: "Sum Yung Guys Noosaville", src: [SRC.toNoosaEat, SRC.gtNoosa] },
+  { id: "b-fairshore", day: 1, kind: "bed", area: "hastings", name: "Fairshore Apartments", where: "41 Hastings St", tags: ["2베드룸 아파트"], note: "문을 나서면 메인비치예요. 2베드룸이 모두 바다 전망이에요.", q: "Fairshore Apartments Noosa", src: [SRC.visitNoosa] },
+  { id: "b-sebel", day: 1, kind: "bed", area: "hastings", name: "The Sebel Noosa", where: "32 Hastings St", tags: ["1~2베드룸 아파트"], note: "아파트마다 주방과 세탁기가 있어요.", q: "The Sebel Noosa", src: [SRC.toNoosaStay, SRC.newIdea] },
+  { id: "b-frenchq", day: 1, kind: "bed", area: "hastings", name: "Mantra French Quarter Noosa", where: "1 Halse Ln", tags: ["1~3베드룸"], note: "메인비치 맞은편이에요. 라군 수영장이 있어요.", q: "Mantra French Quarter Noosa", src: [SRC.toNoosaStay] },
+  { id: "b-noosaplace", day: 1, kind: "bed", area: "noosaville", name: "Noosa Place Resort", where: "누사빌 272 Weyba Rd", tags: ["1~2베드룸 유닛"], note: "강가 리조트예요. 누사빌은 Hastings St보다 숙소가 싼 편이라고 해요.", q: "Noosa Place Resort Noosaville", src: [SRC.newIdea] },
+
+  { id: "e-matsos", day: 2, kind: "eat", area: "eumundi", name: "Matso's Sunshine Coast Brewery", where: "유먼디 85 Memorial Dr", tags: ["펍 음식·피자", "$"], note: "유먼디 마켓 맞은편 양조장이에요. 마켓을 보고 점심 먹기 좋아요.", q: "Matso's Sunshine Coast Brewery Eumundi", src: [SRC.toSunshine] },
+  { id: "e-flamehill", day: 2, kind: "eat", area: "montville", name: "Flame Hill Vineyard", where: "몬트빌", tags: ["와이너리 식당"], note: "포도밭을 내려다보며 점심을 먹어요.", q: "Flame Hill Vineyard Montville", src: [SRC.vscHinter] },
+  { id: "e-malenyfood", day: 2, kind: "eat", area: "maleny", name: "Maleny Food Co", where: "멜레니 Maple St", tags: ["치즈·젤라토·델리"], note: "치즈가 250종 넘게 있고 젤라토를 매일 만들어요. 아침이나 점심도 돼요.", q: "Maleny Food Co", src: [SRC.vscMaleny, SRC.vscHinter] },
+  { id: "e-frank", day: 2, kind: "eat", area: "maleny", name: "Frank Food & Wine", where: "멜레니", tags: ["브런치"], note: "브런치 메뉴를 오후 2시까지 해요.", q: "Frank Food and Wine Maleny", src: [SRC.vscMaleny] },
+  { id: "e-riceboi", day: 2, kind: "eat", area: "mooloolaba", name: "Rice Boi", where: "물룰라바 The Wharf", tags: ["아시안 길거리 음식", "$$"], note: "바오, 덮밥, 라멘, 만두를 내고 강이 보여요. 물룰라바에서 묵는 날 저녁으로 좋아요.", q: "Rice Boi Mooloolaba", src: [SRC.toSunshine] },
+  { id: "e-spero", day: 2, kind: "eat", area: "mooloolaba", name: "Spero", where: "물룰라바 The Wharf", tags: ["모던 그리스", "$$"], note: "숯불에 구운 문어와 양 어깨살을 내요.", q: "Spero Mooloolaba", src: [SRC.toSunshine] },
+  { id: "b-landmark", day: 2, kind: "bed", area: "mooloolaba", name: "Landmark Resort and Spa", where: "11 Mooloolaba Esplanade", tags: ["1~3베드룸", "$$"], note: "에스플러네이드에 바로 붙어 있어요. 라군식 수영장과 옥상 스파가 있어요.", q: "Landmark Resort Mooloolaba", src: [SRC.atMool] },
+  { id: "b-mantramool", day: 2, kind: "bed", area: "mooloolaba", name: "Mantra Mooloolaba Beach", where: "7 Venning St", tags: ["1~3베드룸", "$$$"], note: "방마다 발코니가 있어요. 바다까지 걸어서 10분이에요.", q: "Mantra Mooloolaba Beach", src: [SRC.atMool] },
+  { id: "b-pandanus", day: 2, kind: "bed", area: "mooloolaba", name: "Pandanus Mooloolaba", where: "21 Smith St", tags: ["1~4베드룸 아파트", "$$$"], note: "거실과 주방이 넓어 직접 해 먹기 좋아요.", q: "Pandanus Mooloolaba", src: [SRC.atMool] },
+
+  { id: "e-enzos", day: 3, kind: "eat", area: "scarness", name: "Enzo's on the Beach", where: "351a Esplanade, Scarness", tags: ["브런치·저녁", "$$"], note: "모래사장 옆이라 석양을 보며 저녁 먹기 좋아요. 브런치로도 꼽혀요.", q: "Enzo's on the Beach Hervey Bay", src: [SRC.atHerveyEat] },
+  { id: "e-banksia", day: 3, kind: "eat", area: "torquay", name: "Banksia", where: "381 Esplanade", tags: ["해산물", "$$$"], note: "해산물 플래터가 대표 메뉴예요. 플래터는 하루 전에 주문해야 해요.", q: "Banksia Seafood and Grill Hervey Bay", src: [SRC.atHerveyEat] },
+  { id: "e-maddigans", day: 3, kind: "eat", area: "torquay", name: "Maddigan's", where: "401 Esplanade, Torquay", tags: ["피시앤칩스 포장", "$$"], note: "그날 잡은 생선을 튀겨 주는 포장 가게예요.", q: "Maddigan's Seafood Hervey Bay", src: [SRC.atHerveyEat] },
+  { id: "e-codys", day: 3, kind: "eat", area: "torquay", name: "Cody's Coffee Shack", where: "400 Esplanade, Torquay", tags: ["카페", "$–$$"], note: "커피와 가벼운 식사를 해요. 여는 시간은 가기 전에 확인해요.", q: "Cody's Coffee Shack Hervey Bay", src: [SRC.atHerveyEat] },
+  { id: "e-dock", day: 3, kind: "eat", area: "urangan", name: "The Dock", where: "Urangan 마리나, Mantra 리조트 안", tags: ["스페인 타파스", "$$"], note: "양이 넉넉한 타파스 집이에요.", q: "The Dock Hervey Bay", src: [SRC.atHerveyEat] },
+  { id: "b-oaks", day: 3, kind: "bed", area: "urangan", name: "Oaks Hervey Bay Resort and Spa", where: "569 Esplanade, Urangan", tags: ["1~3베드룸 아파트", "$$$"], note: "바다 바로 앞이고 Urangan Pier까지 걸어가요. Australian Traveller가 첫손에 꼽았어요.", q: "Oaks Hervey Bay Resort and Spa", src: [SRC.atHerveyStay] },
+  { id: "b-mantrahb", day: 3, kind: "bed", area: "urangan", name: "Mantra Hervey Bay", where: "Buccaneer Dr, Urangan 마리나", tags: ["3베드룸까지", "$$–$$$"], note: "마리나 바로 옆 리조트예요.", q: "Mantra Hervey Bay", src: [SRC.atHerveyStay] },
+  { id: "b-ramada", day: 3, kind: "bed", area: "urangan", name: "Ramada by Wyndham Hervey Bay", where: "627 Esplanade, Urangan", tags: ["2베드룸까지", "$$$"], note: "스튜디오부터 2베드룸 아파트까지 있어요.", q: "Ramada by Wyndham Hervey Bay", src: [SRC.atHerveyStay] },
+  { id: "b-breakfree", day: 3, kind: "bed", area: "urangan", name: "BreakFree Great Sandy Straits", where: "Urangan", tags: ["리조트", "$$"], note: "마리나까지 걸어가요. 무료 와이파이는 없다고 해요.", q: "BreakFree Great Sandy Straits", src: [SRC.atHerveyStay] },
+
+  { id: "e-bigcrab", day: 4, kind: "eat", area: "miriamvale", name: "The Big Crab", where: "미리엄 베일 Shell 주유소", tags: ["머드크랩 샌드위치"], note: "브루스 하이웨이에서 이름난 간식 집이에요. 여는 시간을 찾지 못했으니 지나기 전에 확인해요.", q: "The Big Crab Miriam Vale", src: [SRC.racq] },
+  { id: "e-greatwestern", day: 4, kind: "eat", area: "rockhampton", name: "The Great Western Hotel", where: "록햄프턴 Stanley St", tags: ["스테이크 펍"], note: "저녁 주방이 수~일 17:00~20:30이에요. 허비베이에서 390km쯤이라 16시에 떠나면 닫은 뒤에 도착해요.", q: "The Great Western Hotel Rockhampton", src: [SRC.gwh] },
+  { id: "b-boathouse", day: 4, days: [4, 5], kind: "bed", area: "airlie", name: "The Boathouse Apartments", where: "마리나 옆", tags: ["2~3베드룸 아파트"], note: "카페, 가게, 페리 타는 곳까지 평지로 5분이에요. 라군식 수영장이 있어요.", q: "The Boathouse Apartments Airlie Beach", src: [SRC.twApts, SRC.twHotels] },
+  { id: "b-watersedge", day: 4, days: [4, 5], kind: "bed", area: "airlie", name: "at Water's Edge Resort", where: "중심가에서 100m", tags: ["1~2베드룸 아파트"], note: "최근에 고친 아파트예요. 발코니에서 바다가 보여요.", q: "at Water's Edge Resort Airlie Beach", src: [SRC.twApts, SRC.twHotels] },
+  { id: "b-martinique", day: 4, days: [4, 5], kind: "bed", area: "airlie", name: "Martinique Whitsunday", where: "시내에서 300m 언덕", tags: ["1~3베드룸 아파트"], note: "16채뿐인 작은 곳이에요. 인피니티 풀이 있고 Port of Airlie까지 걸어가요.", q: "Martinique Whitsunday Airlie Beach", src: [SRC.twApts, SRC.twHotels] },
+  { id: "b-abhotel", day: 4, days: [4, 5], kind: "bed", area: "airlie", name: "Airlie Beach Hotel", where: "Airlie Esplanade", tags: ["호텔 객실"], note: "에스플러네이드에 있는 호텔이에요. 방을 두 개 잡을 때 맞아요.", q: "Airlie Beach Hotel", src: [SRC.twHotels, SRC.twApts] },
+
+  { id: "e-eastwoods", day: 5, kind: "eat", area: "airlie", name: "Eastwoods Dining & Bar", where: "6 Airlie Esplanade", tags: ["동남아 나눠 먹기", "$$$"], note: "세 매체가 모두 꼽았어요. 코코넛에 조린 소고기 페낭 커리가 대표 메뉴예요.", q: "Eastwoods Dining Airlie Beach", src: [SRC.atAirlieEat, SRC.swAirlieEat, SRC.twHotels] },
+  { id: "e-sailing", day: 5, kind: "eat", area: "airlie", name: "Whitsunday Sailing Club", where: "11 Ocean Rd", tags: ["해산물·그릴", "$$$"], note: "발코니에서 Pioneer Bay 석양이 보여요. 주방은 매일 11:30~20:00이에요.", q: "Whitsunday Sailing Club Airlie Beach", src: [SRC.swAirlieEat, SRC.atAirlieEat] },
+  { id: "e-anchor", day: 5, kind: "eat", area: "airlie", name: "Anchor Bar", where: "5 Golden Orchid Dr", tags: ["버거·윙", "$$$"], note: "언덕 위라 바다 전망이 넓어요. 하루 종일 식사가 돼요.", q: "Anchor Bar Airlie Beach", src: [SRC.atAirlieEat, SRC.swAirlieEat] },
+  { id: "e-paradiso", day: 5, kind: "eat", area: "airlie", name: "Paradiso Rooftop Bar & Restaurant", where: "287 Shute Harbour Rd", tags: ["지중해식 타파스", "$$$"], note: "라군이 보이는 루프탑이에요. 아침도 해요.", q: "Paradiso Airlie Beach", src: [SRC.atAirlieEat, SRC.swAirlieEat] },
+
+  { id: "e-deck", day: 6, kind: "eat", area: "airlie", name: "The Deck", where: "메인 스트리트, Heart Hotel 안", tags: ["아침·브런치"], note: "매일 이른 아침부터 열어요. 에그 베네딕트가 인기예요.", q: "The Deck Airlie Beach Heart Hotel", src: [SRC.swAirlieEat] },
+  { id: "e-fatfrog", day: 6, kind: "eat", area: "cannonvale", name: "Fat Frog Beach Cafe", where: "캐논베일 Coral Esplanade", tags: ["카페"], note: "현지인이 아끼는 해변 카페예요. 프로서파인 공항 가는 방향에 있어요.", q: "Fat Frog Beach Cafe Cannonvale", src: [SRC.twHotels, SRC.twApts] },
+];
 const ROUTES = [
   { day: 1, pts: [[-27.470, 153.026], [-27.30, 153.02], [-27.085, 152.975], [-26.90, 152.99], [-26.80, 153.02], [-26.72, 153.05], [-26.65, 153.07], [-26.603, 153.085], [-26.528, 153.082], [-26.46, 153.08], [-26.40, 153.065], [-26.3862, 153.0905]] },
   { day: 2, pts: [[-26.3862, 153.0905], [-26.40, 153.05], [-26.477, 152.951], [-26.56, 152.955], [-26.627, 152.959], [-26.690, 152.893], [-26.760, 152.850], [-26.80, 152.88], [-26.84, 152.88], [-26.940, 152.895], [-26.86, 152.96], [-26.80, 153.02], [-26.72, 153.05], [-26.655, 153.085]] },
@@ -337,11 +429,11 @@ const TOWNS = [
 /* ── 화면 ── */
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const list = document.getElementById("list"), chips = document.getElementById("chips"), mapEl = document.getElementById("map");
-const byId = Object.fromEntries(STOPS.map(s => [s.id, s]));
+const byId = Object.fromEntries([...STOPS, ...SPOTS].map(s => [s.id, s]));
 const pinOf = s => s.ll ? s.id : s.at || null;
 let day = 0, map = null, comments = null;
 const hosted = !!(window.claude && typeof window.claude.use === "function");
-const pins = {}, lines = [];
+const pins = {}, lines = [], spotPins = [], spotPinOf = {};
 
 function el(tag, attrs, ...kids) {
   const n = document.createElement(tag);
@@ -368,6 +460,17 @@ function stopItem(s, num) {
       s.note && el("p", { class: "note" }, s.note),
       s.tips && el("ul", { class: "tips" }, ...s.tips.map(t => el("li", null, t))),
       acts, sources(s.src)));
+}
+
+function shelf(n, kind, title) {
+  const mine = SPOTS.filter(s => s.day === n && s.kind === kind);
+  if (!mine.length) return [];
+  return [el("h3", { class: "shelf-h " + kind }, title, TIPS[kind][n] && el("small", null, TIPS[kind][n])),
+    el("ul", { class: "shelf " + kind }, ...mine.map(s => el("li", { class: "card " + kind, id: "s-" + s.id, "data-comment-target": "" },
+      el("div", { class: "name" }, s.name), el("div", { class: "where" }, s.where),
+      el("div", { class: "tags" }, ...s.tags.map(t => el("span", null, t))), el("p", { class: "note" }, s.note),
+      el("div", { class: "acts" }, el("button", { type: "button", class: "act", "data-show": s.id }, "지도"), out(gmap(s.q), "구글 지도", "act"), commentButton()),
+      sources(s.src))))];
 }
 
 function render() {
@@ -397,7 +500,9 @@ function render() {
       el("ol", { class: "stops" }, ...mine.filter(s => !s.rec).map(s => stopItem(s, pinOf(s) ? ++k : 0))),
       mine.some(s => s.rec) && el("h3", { class: "recs-h" }, "근처 추천"),
       mine.some(s => s.rec) && el("ul", { class: "recs" }, ...mine.filter(s => s.rec).map(s => stopItem(s, "★"))),
-      d.stay && el("p", { class: "stay", "data-comment-target": "" }, "숙박: " + d.stay)));
+      ...shelf(d.n, "eat", "밥집"),
+      d.stay && el("p", { class: "stay", "data-comment-target": "" }, "숙박: " + d.stay),
+      ...shelf(d.n, "bed", "숙소 후보")));
   }
 }
 
@@ -413,8 +518,23 @@ function drawMap() {
   for (const s of STOPS) {
     if (!s.ll) continue;
     const marker = L.marker(s.ll, { title: s.place || s.name, alt: s.place || s.name, zIndexOffset: s.rec ? 0 : 500, icon: L.divIcon({ className: "pin" + (s.rec ? " rec" : ""), iconSize: [24, 24], html: "<span></span>" }) }).addTo(map);
-    marker.bindPopup(() => popup(s), { maxWidth: 240 });
+    marker.bindPopup(() => popup(s), { maxWidth: 240, autoPanPaddingTopLeft: [8, 50] });
     pins[s.id] = { stop: s, marker, days: new Set(STOPS.filter(x => pinOf(x) === s.id).map(x => x.day)) };
+  }
+  const groups = {};
+  for (const s of SPOTS) (groups[s.day + s.kind + s.area] = groups[s.day + s.kind + s.area] || []).push(s);
+  for (const g of Object.values(groups)) {
+    const a = AREAS[g[0].area], label = a[0] + (g[0].kind === "eat" ? " 밥집" : " 숙소");
+    const marker = L.marker([a[1], a[2]], { title: label, alt: label, icon: L.divIcon({ className: "pin " + g[0].kind, iconSize: [24, 24], html: "<span></span>" }) }).addTo(map);
+    marker.getElement().firstChild.textContent = (g[0].kind === "eat" ? "밥 " : "잠 ") + g.length;
+    marker.bindPopup(() => el("div", { class: "pop" }, el("strong", null, label), el("div", { class: "acts col" }, ...g.map(s => {
+      const b = el("button", { type: "button", class: "act" }, s.name);
+      b.onclick = () => reveal(s.id);
+      return b;
+    }))), { maxWidth: 240, autoPanPaddingTopLeft: [8, 50] });
+    const p = { marker, days: new Set(g[0].days || [g[0].day]) };
+    spotPins.push(p);
+    for (const s of g) spotPinOf[s.id] = p;
   }
   map.on("zoomend", () => mapEl.classList.toggle("far", map.getZoom() < 7.5));
 }
@@ -450,21 +570,22 @@ function select(n, fromHash) {
     p.marker.setZIndexOffset((p.stop.rec ? 0 : 500) + (on ? 1000 : 0));
     if ((on || !n) && !(n && p.stop.far)) box.extend(p.marker.getLatLng());
   }
+  for (const p of spotPins) p.marker.getElement().classList.toggle("on", p.days.has(n));
   map.invalidateSize();
-  map.fitBounds(box, { paddingTopLeft: [26, 52], paddingBottomRight: [26, 26], maxZoom: 11, animate: !calm });
+  map.fitBounds(box, { paddingTopLeft: [26, 52], paddingBottomRight: [26, 32], maxZoom: 11, animate: !calm });
 }
 function reveal(id) {
   const s = byId[id];
   if (day && day !== s.day) select(s.day);
   const node = document.getElementById("s-" + id);
-  node.scrollIntoView({ block: "center", behavior: calm ? "auto" : "smooth" });
+  node.scrollIntoView({ block: "center", inline: "center", behavior: calm ? "auto" : "smooth" });
   node.classList.remove("flash"); void node.offsetWidth; node.classList.add("flash");
   if (map) map.closePopup();
 }
 function show(id) {
-  const p = pins[pinOf(byId[id])];
+  const spot = spotPinOf[id], p = pins[pinOf(byId[id])] || spot;
   if (!map || !p) return;
-  map.setView(p.marker.getLatLng(), Math.max(map.getZoom(), 10), { animate: !calm });
+  map.setView(p.marker.getLatLng(), Math.max(map.getZoom(), spot ? 12 : 10), { animate: !calm && !spot });
   p.marker.openPopup();
 }
 const fromHash = () => { const m = /^#day-([1-6])$/.exec(location.hash); return m ? +m[1] : 0; };
@@ -497,13 +618,12 @@ drawMap();
 select(fromHash(), true);
 addEventListener("hashchange", () => { if (fromHash() !== day) select(fromHash(), true); });
 document.addEventListener("click", e => {
-  const t = e.target.closest("[data-day], [data-show], #rec, .cbtn");
+  const t = e.target.closest("[data-day], [data-show], [data-layer], .cbtn");
   if (!t) return;
-  if (t.id === "rec") {
+  if (t.dataset.layer) {
     const on = t.getAttribute("aria-pressed") !== "true";
     t.setAttribute("aria-pressed", String(on));
-    mapEl.classList.toggle("norec", !on);
-    list.classList.toggle("norec", !on);
+    for (const node of [mapEl, list]) node.classList.toggle("no" + t.dataset.layer, !on);
   } else if (t.classList.contains("cbtn")) {
     if (!hosted) opinionBox(t);
     else if (comments) comments.openComposer({ element: t.closest("[data-comment-target]") || t }).catch(err => {
