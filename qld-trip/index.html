@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>퀸즐랜드 로드트립 여행맵</title>
+<meta name="claude:search" content="브리즈번에서 휘트선데이까지 6일 로드트립 일정과 지도. 날짜를 고르면 그날의 동선, 들를 곳, 근처 추천 장소, 주의할 점이 지도 핀과 함께 나오고 항목마다 구글 지도로 넘어간다. 바다색 지도 옆에 도로 표지판 모양의 구간 안내와 번호가 붙은 일정표가 놓인다. 여행 일정표, 여행 지도, 로드트립 플래너.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root {
+  /* 배치: 폰은 위에 지도, 아래에 일정. 넓은 화면은 왼쪽 지도, 오른쪽 일정. 일정만 스크롤한다. */
+  --paper: #f3f7f6; --card: #ffffff; --ink: #10303a; --ink2: #55717a; --line: #d5e0de;
+  --sea: #cfe4e8; --land: #f1ecdc; --coast: #a9bdb3; --reef: #7fb7bf;
+  --route: #d4431c; --on-route: #ffffff; --rec: #17735a; --link: #0b6a86;
+  --warn: #8a5200; --warn-bg: #fff1cf; --warn-line: #e0a020; --sign: #0a6a4c;
+  --font-body: "IBM Plex Sans KR", system-ui, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --font-sign: "Barlow Condensed", "IBM Plex Sans KR", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #0c181d; --card: #13242b; --ink: #e3eeec; --ink2: #97b0b3; --line: #24383f;
+    --sea: #0a222c; --land: #1d3837; --coast: #40615c; --reef: #2f6d78;
+    --route: #ff8259; --on-route: #2a0f06; --rec: #58c9a2; --link: #7cc7de;
+    --warn: #ffc766; --warn-bg: #33270c; --warn-line: #c98f1b; --sign: #0d7a58;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #0c181d; --card: #13242b; --ink: #e3eeec; --ink2: #97b0b3; --line: #24383f;
+  --sea: #0a222c; --land: #1d3837; --coast: #40615c; --reef: #2f6d78;
+  --route: #ff8259; --on-route: #2a0f06; --rec: #58c9a2; --link: #7cc7de;
+  --warn: #ffc766; --warn-bg: #33270c; --warn-line: #c98f1b; --sign: #0d7a58;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { display: flex; flex-direction: column; background: var(--paper); color: var(--ink); font: 400 15px/1.55 var(--font-body); -webkit-text-size-adjust: 100%; }
+[hidden] { display: none !important; }
+a { color: var(--link); }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+
+.top { flex: none; padding: 10px 16px 8px; background: var(--card); border-bottom: 1px solid var(--line); }
+h1 { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -.01em; text-wrap: balance; }
+.sub { margin: 1px 0 8px; font-size: 12.5px; color: var(--ink2); }
+.chips { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+.chips::-webkit-scrollbar { display: none; }
+.chip { flex: 1 0 auto; min-height: 38px; padding: 0 8px; border: 1px solid var(--line); border-radius: 19px; background: var(--paper); font-weight: 600; font-size: 14px; }
+.chip b { font: 600 17px/1 var(--font-sign); letter-spacing: .02em; margin-right: 3px; }
+.chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+@media (min-width: 900px) { .chip { flex: none; padding: 0 14px; } }
+
+.app { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.mapwrap { flex: 0 0 42%; min-height: 200px; position: relative; border-bottom: 1px solid var(--line); }
+#map { position: absolute; inset: 0; background: var(--sea); font-family: var(--font-body); }
+.nomap { position: absolute; inset: 0; display: grid; place-items: center; padding: 16px; text-align: center; color: var(--ink2); }
+.list { flex: 1; min-height: 0; overflow-y: auto; padding: 14px 16px 48px; }
+.list > * { max-width: 640px; margin-inline: auto; }
+@media (min-width: 900px) {
+  .app { flex-direction: row; }
+  .mapwrap { flex: 1.15 1 0; border-bottom: 0; border-right: 1px solid var(--line); }
+  .list { flex: 1 1 0; padding: 20px 24px 64px; }
+}
+
+/* 지도 */
+.land { fill: var(--land); fill-opacity: 1; stroke: var(--coast); stroke-width: 1; }
+.reef { fill: none; stroke: var(--reef); stroke-width: 1; stroke-dasharray: 1 3; }
+.route { fill: none; stroke: var(--route); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.route.soft { stroke-width: 2.5; stroke-dasharray: 1 6; }
+.route.air { stroke-width: 1.75; stroke-dasharray: 7 7; }
+#map.focus .route:not(.on) { opacity: .16; }
+.pin, .town { background: none; border: 0; }
+.pin span { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--route); color: var(--on-route); border: 2px solid var(--card); box-shadow: 0 1px 3px rgba(0, 0, 0, .35); font: 600 14px/1 var(--font-sign); }
+.pin span:empty { transform: scale(.6); }
+.pin.rec span { transform: scale(.82); background: var(--card); color: var(--rec); border-color: var(--rec); font-size: 12px; }
+#map.focus .pin:not(.on) span { opacity: .22; }
+#map.norec .pin.rec { display: none; }
+.list.norec .recs, .list.norec .recs-h { display: none; }
+.town span { position: absolute; left: 13px; top: -7px; white-space: nowrap; font: 500 11px/14px var(--font-body); color: var(--ink2); text-shadow: 0 0 3px var(--sea), 0 0 3px var(--sea), 0 0 3px var(--sea); }
+.town.left span { left: auto; right: 13px; }
+#map.far .town.minor, #map.focus.far .town { display: none; }
+.leaflet-popup-content-wrapper, .leaflet-popup-tip { background: var(--card); color: var(--ink); }
+.leaflet-popup-content { margin: 12px 14px; min-width: 170px; font: 400 13.5px/1.5 var(--font-body); }
+.leaflet-container a { color: var(--link); }
+.leaflet-container a.leaflet-popup-close-button { color: var(--ink2); }
+.leaflet-bar a, .leaflet-bar a:hover { background: var(--card); color: var(--ink); border-color: var(--line); }
+.leaflet-container .leaflet-control-attribution, .leaflet-control-scale-line { background: transparent; color: var(--ink2); border-color: var(--ink2); font-size: 10px; text-shadow: none; }
+.pop strong { display: block; font-size: 14.5px; }
+.pop p { margin: 4px 0 0; }
+.legend { position: absolute; z-index: 500; right: 8px; top: 8px; max-width: calc(100% - 62px); display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 2px 10px; padding: 3px 4px 3px 9px; border-radius: 17px; background: var(--card); border: 1px solid var(--line); font-size: 11.5px; color: var(--ink2); pointer-events: none; }
+.legend i { display: inline-block; width: 16px; margin-right: 5px; vertical-align: middle; border-top: 3px solid var(--route); }
+.legend i.soft { border-top: 3px dotted var(--route); }
+.legend i.air { border-top: 2px dashed var(--route); }
+.legend button { min-height: 28px; padding: 0 10px; border: 1.5px solid var(--rec); border-radius: 14px; background: var(--rec); color: var(--card); font-size: 11.5px; font-weight: 600; pointer-events: auto; }
+.legend button[aria-pressed="false"] { background: var(--card); color: var(--rec); }
+
+/* 일정 */
+h2 { margin: 0; font-size: 17px; font-weight: 700; text-wrap: balance; }
+h3 { margin: 18px 0 6px; font-size: 13px; font-weight: 600; color: var(--ink2); }
+.intro { display: grid; gap: 8px; margin-bottom: 22px; }
+.intro h2 { margin-top: 8px; font-size: 15px; }
+.flags, .book { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.flags button { display: flex; gap: 10px; align-items: baseline; width: 100%; padding: 9px 12px; text-align: left; border: 1px solid var(--warn-line); border-left-width: 4px; border-radius: 8px; background: var(--warn-bg); }
+.flags b, .dnum { font: 600 17px/1 var(--font-sign); letter-spacing: .03em; white-space: nowrap; }
+.flags b { color: var(--warn); }
+.book li { padding: 7px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); }
+.book small { display: block; color: var(--ink2); font-size: 12.5px; }
+.how { margin: 6px 0 0; font-size: 13px; color: var(--ink2); }
+
+.day { margin-bottom: 30px; }
+.dayhead { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; align-items: baseline; width: 100%; padding: 0 0 8px; border: 0; border-bottom: 2px solid var(--ink); background: none; text-align: left; }
+.dnum { font-size: 24px; }
+.dow { font-size: 13px; color: var(--ink2); }
+.dayhead h2 { grid-column: 1 / -1; }
+.legs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.sign { display: inline-flex; flex-wrap: wrap; gap: 3px 9px; align-items: baseline; padding: 6px 11px; border-radius: 6px; background: var(--sign); color: #fff; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .8); font: 600 16px/1.25 var(--font-sign); letter-spacing: .04em; text-decoration: none; }
+.sign span { font: 600 13px/1.25 var(--font-body); letter-spacing: 0; }
+.warn { margin-top: 10px; padding: 10px 12px; border-left: 4px solid var(--warn-line); border-radius: 0 8px 8px 0; background: var(--warn-bg); }
+.warn strong { display: block; color: var(--warn); }
+.warn p { margin: 3px 0 0; font-size: 14px; }
+.daytip { margin: 10px 0 0; font-size: 14px; color: var(--ink2); }
+
+.stops, .recs { margin: 12px 0 0; padding: 0; list-style: none; }
+.stop { position: relative; display: grid; grid-template-columns: 26px 1fr; gap: 0 12px; padding: 0 0 16px; }
+.stops .stop:not(:last-child)::before { content: ""; position: absolute; left: 12px; top: 26px; bottom: 0; border-left: 2px dotted var(--route); opacity: .55; }
+.num { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--route); color: var(--on-route); font: 600 15px/1 var(--font-sign); }
+.num.none { background: none; border: 2px solid var(--route); transform: scale(.5); }
+.recs .num { background: var(--card); color: var(--rec); border: 2px solid var(--rec); font-size: 12px; }
+.when { font-size: 12px; font-weight: 600; color: var(--ink2); }
+.name { font-weight: 600; font-size: 15.5px; line-height: 1.35; }
+.name small { margin-left: 4px; font-weight: 400; font-size: 12.5px; color: var(--ink2); }
+.star { display: inline-block; white-space: nowrap; margin-left: 6px; padding: 1px 6px; border-radius: 4px; background: var(--route); color: var(--on-route); font-size: 11px; font-weight: 600; vertical-align: 2px; }
+.note { margin: 3px 0 0; font-size: 14px; }
+.tips { margin: 4px 0 0; padding-left: 16px; font-size: 13.5px; color: var(--ink2); }
+.acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
+.act { display: inline-flex; align-items: center; min-height: 32px; padding: 0 11px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); color: var(--ink); font-size: 12.5px; font-weight: 500; text-decoration: none; }
+.cbtn { display: none; }
+.can-comment .cbtn, .can-share .cbtn { display: inline-flex; }
+.opinion { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 7px; }
+.opinion textarea { flex: 1 1 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); font: inherit; font-size: 16px; }
+.said { font-size: 12.5px; color: var(--ink2); }
+.src { margin-top: 5px; font-size: 11.5px; color: var(--ink2); }
+.src a { color: inherit; }
+.stay { margin: 0; padding: 9px 12px; border-radius: 8px; background: var(--card); border: 1px solid var(--line); font-size: 14px; }
+.stop.flash .name { animation: flash 1.6s ease-out; }
+@keyframes flash { from { background: var(--warn-bg); } to { background: transparent; } }
+@media (prefers-reduced-motion: reduce) { .stop.flash .name { animation: none; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>퀸즐랜드 로드트립 여행맵</h1>
+  <p class="sub">브리즈번 → 누사 → K'gari → 휘트선데이 → 브리즈번, 화요일부터 6일</p>
+  <nav class="chips" id="chips" aria-label="날짜 고르기"></nav>
+</header>
+<div class="app">
+  <div class="mapwrap" data-uncommentable>
+    <div id="map" role="application" aria-label="여행 지도"></div>
+    <div class="legend">
+      <span><i></i>자동차</span>
+      <span><i class="soft"></i>배와 섬 투어</span>
+      <span><i class="air"></i>비행</span>
+      <button type="button" id="rec" aria-pressed="true">★ 추천 장소</button>
+    </div>
+  </div>
+  <main class="list" id="list"></main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="coast.js"></script>
+<script>
+(() => {
+"use strict";
+
+/* ── 일정 데이터. 고칠 때는 여기만 고친다. ll 은 [위도, 경도], at 은 다른 항목의 핀을 같이 쓴다는 뜻이다. ── */
+const SRC = {
+  skydive: ["skydive.com.au", "https://skydive.com.au/locations/noosa"],
+  noosaWalk: ["parks.qld.gov.au", "https://parks.qld.gov.au/parks/noosa/journeys/coastal-walk"],
+  noosaSafe: ["parks.qld.gov.au", "https://parks.qld.gov.au/parks/noosa/visiting-safely"],
+  noosaBlog: ["neverendingvoyage.com", "https://www.neverendingvoyage.com/walks-in-noosa-national-park/"],
+  eumundi: ["eumundimarkets.com.au", "https://eumundimarkets.com.au/"],
+  eumundiTo: ["timeout.com", "https://www.timeout.com/brisbane/things-to-do/eumundi-markets"],
+  hinter: ["neverendingvoyage.com", "https://www.neverendingvoyage.com/things-to-do-in-sunshine-coast-hinterland/"],
+  kgariDay: ["experienceoz.com.au 당일 투어", "https://www.experienceoz.com.au/en/hervey-bay/fraser-island-day-tour-from-hervey-bay"],
+  kgari2: ["experienceoz.com.au 2일 투어", "https://www.experienceoz.com.au/en/hervey-bay/fraser-explorer-hervey"],
+  kgariCoach: ["headout.com 2일 투어", "https://www.headout.com/brisbane-to-fraser-island-tours/from-hervey-bay-kgari-fraser-island-2-day-guided-coach-tour-e-35770/"],
+  kgariRoad: ["parks.des.qld.gov.au", "https://parks.des.qld.gov.au/parks/kgari-fraser/visiting-safely/getting-there-and-getting-around"],
+  kgariBefore: ["parks.des.qld.gov.au", "https://parks.des.qld.gov.au/parks/kgari-fraser/visiting-safely/before-you-visit"],
+  dingo: ["parks.qld.gov.au 딩고 안전", "https://parks.qld.gov.au/parks/kgari-fraser/about/wongari-dingoes/dingo-safe"],
+  pier: ["queensland.com", "https://www.queensland.com/in/en/things-to-do/attractions/p-56b2627daeeeaaf773cf5cf9-urangan-pier"],
+  pierAt: ["australiantraveller.com", "https://www.australiantraveller.com/qld/fraser-coast/hervey-bay/things-to-do-hervey-bay/"],
+  drive: ["australiatravelquestions.com", "https://australiatravelquestions.com/?p=37023"],
+  tired: ["qld.gov.au 피로 운전", "https://www.qld.gov.au/transport/safety/road-safety/driving-safely/driving-tired"],
+  longTrip: ["qld.gov.au 장거리 운전", "https://www.qld.gov.au/transport/safety/holiday-travel/long-trips/index.html"],
+  wallaby: ["queensland.com", "https://www.queensland.com/places-to-see/experiences/nature-and-wildlife/wallabies-at-cape-hillsborough.html"],
+  stinger: ["whitsundayrc.qld.gov.au", "https://www.whitsundayrc.qld.gov.au/downloads/file/204/faqs-marine-stingers"],
+  suits: ["sailing-whitsundays.com", "https://sailing-whitsundays.com/article/do-you-need-stinger-suits-for-whitehaven-beach"],
+  inlet: ["tourismwhitsundays.com.au", "https://www.tourismwhitsundays.com.au/hill-inlet/"],
+  inletTide: ["sailing-whitsundays.com", "https://sailing-whitsundays.com/article/when-is-the-best-time-of-day-to-visit-hill-inlet"],
+  lagoon: ["queensland.com", "https://www.queensland.com/things-to-do/attractions/p-56b260dc7b935fbe730e06ec-airlie-beach-lagoon"],
+  flights: ["tourismwhitsundays.com.au", "https://www.tourismwhitsundays.com.au/blog/best-scenic-flights-in-the-whitsundays"],
+  flight60: ["headout.com", "https://www.headout.com/whitsundays-island-cruise/from-airlie-beach-whitsunday-islands-heart-reef-60-minute-scenic-flight-e-36732/"],
+  ppp: ["whitsundaycoastairport.com.au", "https://www.whitsundaycoastairport.com.au/"],
+  pppBne: ["kayak.com", "https://www.kayak.com/flight-routes/Brisbane-BNE/Proserpine-Whitsunday-Coast-PPP"],
+};
+
+const DAYS = [
+  { n: 1, dow: "화", title: "브리즈번 → 누사", stay: "누사",
+    legs: [{ road: "BRUCE HWY", t: "브리즈번 → 누사", d: "약 140 km", dir: ["Brisbane QLD", "Noosa Heads QLD"] }] },
+  { n: 2, dow: "수", title: "선샤인코스트: 마켓과 힌터랜드", stay: "Sunshine Coast. 숙소 위치가 아직 없어서 지도의 선은 마루치도어까지 그렸어요.",
+    tip: "유먼디 → 몬트빌 → 멜레니 → 전망대 순서로 가면 북쪽에서 남쪽으로 한 방향이에요." },
+  { n: 3, dow: "목", title: "선샤인코스트 → 허비베이 → K'gari", stay: "Hervey Bay",
+    legs: [{ road: "BRUCE HWY", t: "선샤인코스트 → 허비베이", d: "약 3시간", dir: ["Maroochydore QLD", "Hervey Bay QLD"] }],
+    warn: [
+      { t: "K'gari 투어 시간이 계획과 다를 수 있어요", b: "찾아본 허비베이 출발 당일 투어는 아침 7–8시에 태우러 와서 8:30 배로 들어가고 저녁 5:30–6:30에 돌아와요. 2일 투어도 둘째 날 저녁 6–7시에 돌아와요. 지금 계획은 Day 3 점심 뒤에 시작해 Day 4 오전에 끝나요. 이 시간에 맞는 상품이 있는지 예약 전에 확인해요.", src: [SRC.kgariDay, SRC.kgari2] },
+      { t: "딩고를 만나면", b: "먹이를 주거나 음식을 밖에 두면 벌금을 내요. 다가와도 뛰지 않아요. 해변도 딩고가 다니는 곳이에요.", src: [SRC.dingo] },
+    ] },
+  { n: 4, dow: "금", title: "K'gari 마무리 → 에얼리 비치", stay: "Airlie Beach",
+    legs: [{ road: "BRUCE HWY", t: "허비베이 → 에얼리 비치", d: "864–874 km, 쉬지 않고 9시간 반에서 10시간 20분", dir: ["Hervey Bay QLD", "Airlie Beach QLD"] }],
+    warn: [
+      { t: "밤 운전 10시간이 이 일정에서 가장 위험해요", b: "16시에 떠나 쉬는 시간을 넣으면 새벽 2–3시에 도착해요. 퀸즐랜드 정부는 2시간마다 15분씩 쉬고 하루 10시간 넘게 운전하지 말라고 안내해요. 해 질 녘에는 캥거루가 많이 움직이고 소가 길에 서 있기도 해요. 운전을 나눠 맡고, Day 5 아침 투어 집합 시간도 같이 봐요.", src: [SRC.drive, SRC.tired, SRC.longTrip] },
+    ] },
+  { n: 5, dow: "토", title: "휘트선데이 첫날", stay: "Airlie Beach",
+    warn: [
+      { t: "11월부터 5월은 해파리 철이에요", b: "이때는 Whitehaven에서도 스팅어 슈트를 입길 권해요. 투어에서 빌려주는지 예약할 때 확인해요.", src: [SRC.stinger, SRC.suits] },
+    ] },
+  { n: 6, dow: "일", title: "휘트선데이 → 브리즈번", stay: null,
+    legs: [
+      { road: "", t: "에얼리 비치 → 프로서파인 공항", d: "약 35분", dir: ["Airlie Beach QLD", "Whitsunday Coast Airport"] },
+      { road: "", t: "프로서파인 → 브리즈번", d: "비행 약 1시간 50분" },
+    ],
+    warn: [
+      { t: "공항이 둘이에요", b: "경비행기는 대부분 시내에서 8분 거리인 Whitsunday Airport에서 떠요. 브리즈번행 비행기는 35분 떨어진 Whitsunday Coast Airport(프로서파인)에서 타요. 프로서파인에서 뜨는 경비행기 상품도 있으니 예약할 때 출발 공항을 봐요.", src: [SRC.flights, SRC.flight60] },
+    ] },
+];
+
+const STOPS = [
+  { id: "bne", day: 1, when: "아침", name: "브리즈번 출발", place: "Brisbane", ll: [-27.470, 153.026], q: "Brisbane QLD" },
+  { id: "skydive", day: 1, when: "오전", name: "스카이다이빙", en: "Skydive Noosa", ll: [-26.603, 153.091], q: "Skydive Noosa Marcoola QLD",
+    note: "찾아본 업체는 Skydive Noosa예요. 체크인은 선샤인코스트 공항 옆(Marcoola)이고 쿨럼 비치에 내려요. 브리즈번에서 1시간 반이 안 걸려요.",
+    tips: ["해변 착지는 날씨에 따라 강변으로 바뀔 수 있어요.", "날씨로 못 뛰면 Day 2 오전이 예비예요."], src: [SRC.skydive] },
+  { id: "noosa", day: 1, when: "오후", name: "누사 메인비치와 Hastings Street", place: "Noosa Heads", ll: [-26.3862, 153.0905], q: "Hastings Street Noosa Heads QLD" },
+  { id: "noosa-np", day: 1, when: "오후", name: "누사 국립공원", en: "Noosa National Park", ll: [-26.381, 153.104], q: "Noosa National Park Headland Section",
+    tips: ["주차장이 작아서 성수기에는 걸어가길 권해요. Hastings Street에서 Tea Tree Bay까지 왕복 3.5 km, 50분쯤이에요.", "길가 나무 위에 코알라가 보일 때가 있어요.", "공원 쪽 해변은 안전요원이 없어서 수영을 권하지 않아요."], src: [SRC.noosaWalk, SRC.noosaSafe, SRC.noosaBlog] },
+  { id: "hells-gates", day: 1, rec: true, name: "Hell's Gates와 Fairy Pools", ll: [-26.3795, 153.1185], q: "Hell's Gates Noosa National Park",
+    note: "국립공원 해안길 끝의 절벽 전망대와 바위 웅덩이예요. Fairy Pools는 표지판이 없고 미끄러운 바위를 내려가야 해서 물이 빠졌을 때만 가요.", src: [SRC.noosaBlog] },
+
+  { id: "eumundi", day: 2, when: "오전", name: "유먼디 마켓", en: "Eumundi Markets", ll: [-26.477, 152.951], q: "Eumundi Markets",
+    note: "수요일과 토요일에만 열려요. 공식 안내는 7:30–14:00예요.", tips: ["다른 안내에는 수요일 8시 시작으로 나와요. 8시 넘어 가면 어느 쪽이든 열려 있어요."], src: [SRC.eumundi, SRC.eumundiTo] },
+  { id: "spare", day: 2, when: "오전", name: "예비 시간", note: "Day 1에 스카이다이빙을 못 했다면 이날 오전에 해요." },
+  { id: "montville", day: 2, when: "오후", name: "몬트빌", en: "Montville", ll: [-26.690, 152.893], q: "Montville QLD" },
+  { id: "maleny", day: 2, when: "오후", name: "멜레니", en: "Maleny", ll: [-26.760, 152.850], q: "Maleny QLD" },
+  { id: "ghm", day: 2, when: "오후", name: "글래스하우스 마운틴 전망대", en: "Glass House Mountains Lookout", ll: [-26.940, 152.895], q: "Glass House Mountains Lookout",
+    note: "멜레니에서 남쪽으로 차로 35분쯤이에요.", src: [SRC.hinter] },
+  { id: "kondalilla", day: 2, rec: true, name: "Kondalilla Falls", ll: [-26.672, 152.868], q: "Kondalilla Falls",
+    note: "몬트빌에서 차로 5분이에요. 90 m 넘게 떨어지는 폭포와 숲길이 있어요.", src: [SRC.hinter] },
+  { id: "gerrards", day: 2, rec: true, name: "Gerrards Lookout", ll: [-26.728, 152.876], q: "Gerrards Lookout Balmoral Ridge QLD",
+    note: "몬트빌과 멜레니 사이에 있어요. 들판과 해안이 한눈에 들어와요.", src: [SRC.hinter] },
+  { id: "cairncross", day: 2, rec: true, name: "Mary Cairncross Scenic Reserve", ll: [-26.780, 152.881], q: "Mary Cairncross Scenic Reserve",
+    note: "멜레니에서 10분이에요. 우림 산책로가 있고 카페에서 Glass House Mountains가 보여요. 입장료는 기부로 내요.", src: [SRC.hinter] },
+
+  { id: "hervey", day: 3, when: "오전", name: "허비베이 도착, 점심", place: "Hervey Bay", ll: [-25.290, 152.845], q: "Hervey Bay QLD" },
+  { id: "kgari", day: 3, when: "점심 이후", name: "K'gari 투어 시작", en: "River Heads 선착장", ll: [-25.416, 152.913], q: "River Heads Ferry Terminal QLD",
+    note: "찾아본 투어는 River Heads에서 배를 타요.", tips: ["일반 렌터카로는 섬에 못 들어가요. 모래길이라 차체가 높은 4WD만 다녀요."], src: [SRC.kgariDay, SRC.kgariRoad] },
+  { id: "mckenzie", day: 3, when: "섬 안", name: "Lake McKenzie", en: "Boorangoora", star: true, ll: [-25.447, 153.053], q: "Lake McKenzie K'gari",
+    tips: ["여름 방학과 부활절에는 들어가는 길이 막혀요."], src: [SRC.kgariBefore] },
+  { id: "beach75", day: 3, when: "섬 안", name: "75 Mile Beach", ll: [-25.420, 153.165], q: "75 Mile Beach K'gari" },
+  { id: "maheno", day: 3, when: "섬 안", name: "Maheno Shipwreck", ll: [-25.267, 153.238], q: "Maheno Shipwreck K'gari" },
+  { id: "eli", day: 3, when: "섬 안", name: "Eli Creek", ll: [-25.305, 153.213], q: "Eli Creek K'gari" },
+  { id: "pier", day: 3, rec: true, name: "Urangan Pier", ll: [-25.283, 152.912], q: "Urangan Pier Hervey Bay",
+    note: "868 m 길이의 부두예요. 해 질 녘 산책 자리로 꼽혀요. 입장과 주차가 무료예요.", src: [SRC.pier, SRC.pierAt] },
+  { id: "champagne", day: 3, rec: true, name: "Champagne Pools와 The Pinnacles", ll: [-24.990, 153.350], q: "Champagne Pools K'gari",
+    note: "2일 투어 일정에 들어가는 곳이에요. 고른 투어에 있는지 봐요.", src: [SRC.kgariCoach] },
+
+  { id: "kgari-more", day: 4, when: "오전~오후", name: "K'gari 추가 일정", note: "투어가 오전에 끝나면 허비베이로 돌아와 점심을 먹고 쉬어요." },
+  { id: "depart", day: 4, when: "16:00", name: "허비베이 출발", at: "hervey" },
+  { id: "airlie", day: 4, when: "밤늦게", name: "에얼리 비치 도착", place: "Airlie Beach", ll: [-20.268, 148.718], q: "Airlie Beach QLD" },
+  { id: "bundaberg", day: 4, rec: true, name: "번다버그", en: "Bundaberg", ll: [-24.866, 152.349], q: "Bundaberg QLD",
+    note: "고속도로에서 조금 벗어나요. 이 구간에서 들를 만한 곳으로 꼽혀요.", src: [SRC.drive] },
+  { id: "agnes", day: 4, rec: true, name: "Agnes Water와 1770", ll: [-24.212, 151.903], q: "Agnes Water QLD",
+    note: "바닷가 마을이에요. 고속도로에서 한참 들어가야 해서 시간을 따로 낼 때만 가요.", src: [SRC.drive] },
+  { id: "rocky", day: 4, rec: true, name: "록햄프턴", en: "Rockhampton", ll: [-23.378, 150.512], q: "Rockhampton QLD",
+    note: "길의 중간쯤이에요. 저녁과 주유를 여기서 해결하면 좋아요." },
+  { id: "mackay", day: 4, rec: true, name: "맥케이", en: "Mackay", ll: [-21.144, 149.186], q: "Mackay QLD",
+    note: "에얼리 비치까지 두 시간쯤 남는 마지막 큰 도시예요.", src: [SRC.drive] },
+  { id: "hillsborough", day: 4, rec: true, name: "Cape Hillsborough", ll: [-20.921, 149.045], q: "Cape Hillsborough Beach QLD",
+    note: "해 뜰 무렵 해변에 왈라비와 캥거루가 내려와요. 근처에서 하룻밤 잘 때만 볼 수 있어요.", src: [SRC.wallaby] },
+
+  { id: "whitehaven", day: 5, when: "종일", name: "Whitehaven Beach + Hill Inlet 풀데이 투어", star: true, ll: [-20.283, 149.045], q: "Whitehaven Beach",
+    note: "미리 예약해요. 무조건 풀데이!", tips: ["Hill Inlet 전망대가 빠진 투어도 있어요. 예약 전에 일정에 있는지 봐요."], src: [SRC.inlet] },
+  { id: "hill-inlet", day: 5, when: "투어 중", name: "Hill Inlet 전망대", en: "Tongue Point", ll: [-20.243, 149.020], q: "Hill Inlet Lookout",
+    note: "모래 무늬는 물이 빠지는 때에 잘 보여요. 만조에는 물에 잠겨요.", src: [SRC.inletTide] },
+  { id: "lagoon", day: 5, when: "저녁", name: "Airlie Beach Lagoon", at: "airlie", q: "Airlie Beach Lagoon",
+    note: "무료예요. 안전요원이 있고 해파리 걱정 없이 수영해요. 여름에는 5:30–21:00예요.", src: [SRC.lagoon] },
+  { id: "marina", day: 5, when: "저녁", name: "마리나 산책", at: "airlie" },
+
+  { id: "scenic", day: 6, when: "아침", name: "경비행기 투어", en: "Whitsunday Airport", ll: [-20.276, 148.755], q: "Whitsunday Airport Flametree QLD",
+    note: "Day 5에 못 했다면 이날 해요. Heart Reef와 Whitehaven 위를 60–70분 날아요. 오가는 시간까지 2시간쯤 잡아요.", src: [SRC.flights, SRC.flight60] },
+  { id: "ppp", day: 6, when: "오후", name: "프로서파인 공항, 렌트 반납", en: "Whitsunday Coast Airport", ll: [-20.495, 148.552], q: "Whitsunday Coast Airport Proserpine",
+    note: "에얼리 비치에서 차로 35분쯤이에요.", src: [SRC.flights] },
+  { id: "bne-back", day: 6, when: "오후", name: "브리즈번 복귀", en: "Brisbane Airport", far: true, ll: [-27.384, 153.118], q: "Brisbane Airport",
+    note: "직항으로 1시간 50분쯤이에요. 하루 3편 안팎이라 시간표부터 잡아요.", src: [SRC.pppBne, SRC.ppp] },
+  { id: "heart", day: 6, rec: true, name: "Heart Reef", ll: [-19.757, 149.243], q: "Heart Reef Great Barrier Reef",
+    note: "하트 모양 산호초예요. 고른 경비행기 코스에 들어 있는지 봐요.", src: [SRC.flight60] },
+];
+
+const BOOK = [
+  ["스카이다이빙", "Day 1 오전, 예비는 Day 2 오전"],
+  ["K'gari 투어", "Day 3–4. 출발과 복귀 시간부터 확인해요"],
+  ["Whitehaven Beach + Hill Inlet 풀데이 투어", "Day 5. Hill Inlet 전망대와 스팅어 슈트가 들어 있는지 봐요"],
+  ["경비행기 투어", "Day 5나 Day 6 아침. 출발 공항을 확인해요"],
+  ["프로서파인 → 브리즈번 항공권", "Day 6 오후"],
+  ["렌터카", "브리즈번에서 빌려 프로서파인 공항에 반납해요. 편도 반납이 되는지, 추가 요금이 있는지 물어봐요"],
+  ["숙소 5박", "누사 1박, Sunshine Coast 1박, Hervey Bay 1박, Airlie Beach 2박"],
+];
+
+/* 지도에 그리는 선. 길 모양은 대략이고, 실제 길 안내는 표지판을 눌러 구글 지도로 본다. */
+const arc = (a, b, c) => Array.from({ length: 25 }, (_, i) => { const t = i / 24, u = 1 - t; return [u * u * a[0] + 2 * u * t * c[0] + t * t * b[0], u * u * a[1] + 2 * u * t * c[1] + t * t * b[1]]; });
+const ROUTES = [
+  { day: 1, pts: [[-27.470, 153.026], [-27.30, 153.02], [-27.085, 152.975], [-26.90, 152.99], [-26.80, 153.02], [-26.72, 153.05], [-26.65, 153.07], [-26.603, 153.085], [-26.528, 153.082], [-26.46, 153.08], [-26.40, 153.065], [-26.3862, 153.0905]] },
+  { day: 2, pts: [[-26.3862, 153.0905], [-26.40, 153.05], [-26.477, 152.951], [-26.56, 152.955], [-26.627, 152.959], [-26.690, 152.893], [-26.760, 152.850], [-26.80, 152.88], [-26.84, 152.88], [-26.940, 152.895], [-26.86, 152.96], [-26.80, 153.02], [-26.72, 153.05], [-26.655, 153.085]] },
+  { day: 3, pts: [[-26.655, 153.085], [-26.62, 152.98], [-26.48, 152.96], [-26.417, 152.911], [-26.32, 152.80], [-26.19, 152.69], [-26.03, 152.62], [-25.726, 152.583], [-25.54, 152.70], [-25.40, 152.76], [-25.290, 152.845], [-25.30, 152.90], [-25.416, 152.913]] },
+  { day: 3, soft: true, pts: [[-25.416, 152.913], [-25.455, 152.990], [-25.477, 153.062], [-25.447, 153.053], [-25.51, 153.125], [-25.420, 153.165], [-25.305, 153.213], [-25.267, 153.238]] },
+  { day: 4, pts: [[-25.290, 152.845], [-25.347, 152.598], [-25.237, 152.279], [-25.213, 152.036], [-24.993, 151.957], [-24.66, 151.72], [-24.329, 151.561], [-24.243, 151.496], [-24.005, 151.334], [-23.98, 151.20], [-23.812, 150.977], [-23.65, 150.65], [-23.378, 150.512], [-23.13, 150.38], [-22.93, 150.12], [-22.813, 149.888], [-22.64, 149.60], [-22.37, 149.46], [-22.12, 149.52], [-21.91, 149.413], [-21.70, 149.35], [-21.61, 149.245], [-21.422, 149.217], [-21.144, 149.186], [-21.06, 149.09], [-21.04, 148.93], [-20.898, 148.770], [-20.71, 148.60], [-20.402, 148.581], [-20.36, 148.63], [-20.285, 148.69], [-20.268, 148.718]] },
+  { day: 5, soft: true, pts: [[-20.264, 148.722], [-20.22, 148.80], [-20.16, 148.89], [-20.128, 148.935], [-20.15, 149.00], [-20.21, 149.05], [-20.243, 149.030], [-20.283, 149.055]] },
+  { day: 6, air: true, pts: [[-20.276, 148.755], [-20.28, 149.04], [-19.757, 149.243], [-20.05, 148.92], [-20.276, 148.755]] },
+  { day: 6, pts: [[-20.268, 148.718], [-20.285, 148.69], [-20.36, 148.63], [-20.402, 148.581], [-20.495, 148.552]] },
+  { day: 6, air: true, far: true, pts: arc([-20.495, 148.552], [-27.384, 153.118], [-23.4, 152.9]) },
+];
+const TOWNS = [
+  ["Brisbane", -27.470, 153.026], ["Hervey Bay", -25.290, 152.845, 0, 1], ["Rockhampton", -23.378, 150.512], ["Mackay", -21.144, 149.186], ["Airlie Beach", -20.31, 148.705],
+  ["Noosa", -26.3862, 153.0905, 1, 1], ["Gympie", -26.19, 152.665, 1], ["K'gari", -25.15, 153.30, 1], ["Bundaberg", -24.866, 152.349, 1], ["Gladstone", -23.843, 151.256, 1], ["Whitsunday Island", -20.315, 148.935, 1, 1], ["Proserpine", -20.402, 148.581, 1],
+];
+
+/* ── 화면 ── */
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const list = document.getElementById("list"), chips = document.getElementById("chips"), mapEl = document.getElementById("map");
+const byId = Object.fromEntries(STOPS.map(s => [s.id, s]));
+const pinOf = s => s.ll ? s.id : s.at || null;
+let day = 0, map = null, comments = null;
+const hosted = !!(window.claude && typeof window.claude.use === "function");
+const pins = {}, lines = [];
+
+function el(tag, attrs, ...kids) {
+  const n = document.createElement(tag);
+  for (const k in attrs || {}) if (attrs[k] != null) k === "class" ? n.className = attrs[k] : n.setAttribute(k, attrs[k]);
+  n.append(...kids.filter(k => k != null));
+  return n;
+}
+const out = (href, text, cls) => el("a", { href, target: "_blank", rel: "noopener", class: cls }, text);
+const gmap = q => "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q);
+const gdir = d => "https://www.google.com/maps/dir/?api=1&origin=" + encodeURIComponent(d[0]) + "&destination=" + encodeURIComponent(d[1]) + "&travelmode=driving";
+const sources = src => src && el("div", { class: "src" }, "출처: ", ...src.flatMap((s, i) => [i ? ", " : null, out(s[1], s[0])]));
+const commentButton = () => el("button", { type: "button", class: "act cbtn" }, hosted ? "댓글" : "의견 보내기");
+
+function stopItem(s, num) {
+  const acts = el("div", { class: "acts" },
+    pinOf(s) && el("button", { type: "button", class: "act", "data-show": s.id }, "지도에서 보기"),
+    s.q && out(gmap(s.q), "구글 지도", "act"),
+    commentButton());
+  return el("li", { class: "stop", id: "s-" + s.id, "data-comment-target": "" },
+    el("span", { class: "num" + (num ? "" : " none") }, num ? String(num) : ""),
+    el("div", null,
+      s.when && el("div", { class: "when" }, s.when),
+      el("div", { class: "name" }, s.name, s.en && el("small", null, s.en), s.star && el("span", { class: "star" }, "핵심")),
+      s.note && el("p", { class: "note" }, s.note),
+      s.tips && el("ul", { class: "tips" }, ...s.tips.map(t => el("li", null, t))),
+      acts, sources(s.src)));
+}
+
+function render() {
+  chips.append(el("button", { type: "button", class: "chip", "data-day": "0" }, "전체"),
+    ...DAYS.map(d => el("button", { type: "button", class: "chip", "data-day": d.n }, el("b", null, String(d.n)), d.dow)));
+
+  const flags = DAYS.flatMap(d => (d.warn || []).slice(0, 1).map(w => el("li", null, el("button", { type: "button", "data-day": d.n }, el("b", null, "DAY " + d.n), w.t))));
+  list.append(el("section", { class: "intro", id: "overview" },
+    el("h2", null, "먼저 볼 것"), el("ul", { class: "flags" }, ...flags),
+    el("h2", null, "예약할 것"), el("ul", { class: "book" }, ...BOOK.map(b => el("li", { "data-comment-target": "" }, b[0], el("small", null, b[1])))),
+    el("p", { class: "how", "data-comment-target": "" }, hosted ? "고칠 곳이나 더할 곳은 댓글로 남겨 주세요. 모인 댓글을 보고 일정과 지도를 고쳐요. " : "고칠 곳이나 더할 곳은 항목마다 있는 의견 보내기에 적어 단톡방으로 보내 주세요. 모인 의견을 보고 일정과 지도를 고쳐요. ", commentButton())));
+
+  for (const d of DAYS) {
+    const mine = STOPS.filter(s => s.day === d.n);
+    let k = 0;
+    list.append(el("section", { class: "day", id: "day-" + d.n },
+      el("button", { type: "button", class: "dayhead", "data-day": d.n }, el("span", { class: "dnum" }, "DAY " + d.n), el("span", { class: "dow" }, d.dow + "요일"), el("h2", null, d.title)),
+      d.legs && el("div", { class: "legs" }, ...d.legs.map(l => {
+        const kids = [l.road || null, el("span", null, l.t), el("span", null, l.d)];
+        if (!l.dir) return el("div", { class: "sign" }, ...kids);
+        const a = out(gdir(l.dir), "", "sign");
+        a.replaceChildren(...kids.filter(Boolean), "↗");
+        return a;
+      })),
+      ...(d.warn || []).map(w => el("div", { class: "warn", "data-comment-target": "" }, el("strong", null, w.t), el("p", null, w.b), sources(w.src))),
+      d.tip && el("p", { class: "daytip" }, d.tip),
+      el("ol", { class: "stops" }, ...mine.filter(s => !s.rec).map(s => stopItem(s, pinOf(s) ? ++k : 0))),
+      mine.some(s => s.rec) && el("h3", { class: "recs-h" }, "근처 추천"),
+      mine.some(s => s.rec) && el("ul", { class: "recs" }, ...mine.filter(s => s.rec).map(s => stopItem(s, "★"))),
+      d.stay && el("p", { class: "stay", "data-comment-target": "" }, "숙박: " + d.stay)));
+  }
+}
+
+function drawMap() {
+  if (!window.L || !window.COAST) { mapEl.replaceWith(el("div", { class: "nomap" }, "지도를 불러오지 못했어요. 일정은 그대로 볼 수 있어요.")); return; }
+  map = L.map(mapEl, { center: [-23.9, 151], zoom: 6, minZoom: 5, maxZoom: 12, zoomSnap: .25, zoomDelta: .5, maxBounds: [[-28.3, 147.6], [-19.2, 154.3]], maxBoundsViscosity: .9 });
+  map.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>').addAttribution("해안선 Natural Earth");
+  L.control.scale({ imperial: false }).addTo(map);
+  L.polygon(COAST.land.map(r => [r]), { className: "land", interactive: false }).addTo(map);
+  L.polyline(COAST.reef, { className: "reef", interactive: false }).addTo(map);
+  for (const r of ROUTES) lines.push({ ...r, line: L.polyline(r.pts, { className: "route" + (r.soft ? " soft" : "") + (r.air ? " air" : ""), interactive: false }).addTo(map) });
+  for (const [name, lat, lng, minor, left] of TOWNS) L.marker([lat, lng], { interactive: false, keyboard: false, zIndexOffset: minor ? 0 : 1000, icon: L.divIcon({ className: "town" + (minor ? " minor" : "") + (left ? " left" : ""), iconSize: [0, 0], html: "<span></span>" }) }).addTo(map).getElement().firstChild.textContent = name;
+  for (const s of STOPS) {
+    if (!s.ll) continue;
+    const marker = L.marker(s.ll, { title: s.place || s.name, alt: s.place || s.name, zIndexOffset: s.rec ? 0 : 500, icon: L.divIcon({ className: "pin" + (s.rec ? " rec" : ""), iconSize: [24, 24], html: "<span></span>" }) }).addTo(map);
+    marker.bindPopup(() => popup(s), { maxWidth: 240 });
+    pins[s.id] = { stop: s, marker, days: new Set(STOPS.filter(x => pinOf(x) === s.id).map(x => x.day)) };
+  }
+  map.on("zoomend", () => mapEl.classList.toggle("far", map.getZoom() < 7.5));
+}
+function popup(s) {
+  const here = STOPS.find(x => pinOf(x) === s.id && x.day === day) || s;
+  const go = el("button", { type: "button", class: "act" }, "일정에서 보기");
+  go.onclick = () => reveal(here.id);
+  return el("div", { class: "pop" }, el("strong", null, s.place || s.name), s.note && !s.place && el("p", null, s.note),
+    el("div", { class: "acts" }, s.q && out(gmap(s.q), "구글 지도", "act"), go));
+}
+
+function select(n, fromHash) {
+  day = n;
+  for (const c of chips.querySelectorAll("[data-day]")) c.setAttribute("aria-pressed", String(+c.dataset.day === n));
+  document.getElementById("overview").hidden = n !== 0;
+  for (const d of DAYS) document.getElementById("day-" + d.n).hidden = n !== 0 && n !== d.n;
+  list.scrollTop = 0;
+  if (!fromHash && (n || location.hash)) location.hash = n ? "day-" + n : "overview";
+  if (!map) return;
+  map.closePopup();
+  mapEl.classList.toggle("focus", n > 0);
+  const box = L.latLngBounds([]);
+  for (const r of lines) {
+    const on = r.day === n;
+    r.line.getElement().classList.toggle("on", on);
+    if ((on || !n) && !(n && r.far)) box.extend(r.line.getBounds());
+  }
+  const order = STOPS.filter(s => s.day === n && !s.rec && pinOf(s));
+  for (const id in pins) {
+    const p = pins[id], on = p.days.has(n), node = p.marker.getElement();
+    node.classList.toggle("on", on);
+    node.firstChild.textContent = p.stop.rec ? "★" : on ? String(order.findIndex(s => pinOf(s) === id) + 1) : "";
+    p.marker.setZIndexOffset((p.stop.rec ? 0 : 500) + (on ? 1000 : 0));
+    if ((on || !n) && !(n && p.stop.far)) box.extend(p.marker.getLatLng());
+  }
+  map.invalidateSize();
+  map.fitBounds(box, { paddingTopLeft: [26, 52], paddingBottomRight: [26, 26], maxZoom: 11, animate: !calm });
+}
+function reveal(id) {
+  const s = byId[id];
+  if (day && day !== s.day) select(s.day);
+  const node = document.getElementById("s-" + id);
+  node.scrollIntoView({ block: "center", behavior: calm ? "auto" : "smooth" });
+  node.classList.remove("flash"); void node.offsetWidth; node.classList.add("flash");
+  if (map) map.closePopup();
+}
+function show(id) {
+  const p = pins[pinOf(byId[id])];
+  if (!map || !p) return;
+  map.setView(p.marker.getLatLng(), Math.max(map.getZoom(), 10), { animate: !calm });
+  p.marker.openPopup();
+}
+const fromHash = () => { const m = /^#day-([1-6])$/.exec(location.hash); return m ? +m[1] : 0; };
+
+/* claude.ai 밖에는 댓글 창이 없다. 적은 의견에 날짜와 장소 이름을 붙여 공유창으로 넘기고, 공유창이 없으면 복사한다. */
+function opinionBox(t) {
+  const item = t.closest("[data-comment-target]"), open = item.querySelector(".opinion textarea");
+  if (open) return open.focus();
+  const sec = item.closest(".day"), name = item.querySelector(".name");
+  const tag = "[여행맵" + (sec ? " DAY " + sec.id.slice(4) : "") + (name ? " · " + name.firstChild.textContent : "") + "] ";
+  const box = el("textarea", { rows: "2", "aria-label": "의견", placeholder: "예: 여기는 빼고 근처 다른 곳 가자" });
+  const said = el("span", { class: "said", role: "status" });
+  const send = el("button", { type: "button", class: "act" }, "단톡방에 보내기");
+  send.onclick = async () => {
+    if (!box.value.trim()) return box.focus();
+    const text = tag + box.value.trim();
+    try { await navigator.share({ text }); said.textContent = ""; }
+    catch (err) {
+      if (err && err.name === "AbortError") return;
+      try { await navigator.clipboard.writeText(text); said.textContent = "복사했어요. 단톡방에 붙여 넣어 주세요."; }
+      catch (e) { box.value = text; box.select(); said.textContent = "이 글을 복사해 단톡방에 붙여 넣어 주세요."; }
+    }
+  };
+  (t.closest(".acts") || t).after(el("div", { class: "opinion" }, box, send, said));
+  box.focus();
+}
+
+render();
+drawMap();
+select(fromHash(), true);
+addEventListener("hashchange", () => { if (fromHash() !== day) select(fromHash(), true); });
+document.addEventListener("click", e => {
+  const t = e.target.closest("[data-day], [data-show], #rec, .cbtn");
+  if (!t) return;
+  if (t.id === "rec") {
+    const on = t.getAttribute("aria-pressed") !== "true";
+    t.setAttribute("aria-pressed", String(on));
+    mapEl.classList.toggle("norec", !on);
+    list.classList.toggle("norec", !on);
+  } else if (t.classList.contains("cbtn")) {
+    if (!hosted) opinionBox(t);
+    else if (comments) comments.openComposer({ element: t.closest("[data-comment-target]") || t }).catch(err => {
+      if (err && ["unavailable", "not_granted", "capability_disabled", "capability_removed", "forbidden"].includes(err.code)) document.body.classList.remove("can-comment");
+    });
+  } else if (t.dataset.show) show(t.dataset.show);
+  else select(+t.dataset.day);
+});
+/* 댓글 창은 claude.ai 가 띄운다. claude.ai 인데 댓글을 쓸 수 없는 화면에서는 단추를 숨긴 채로 둔다. */
+if (!hosted) document.body.classList.add("can-share");
+else window.claude.use("comments").then(c => { if (c) { comments = c; document.body.classList.add("can-comment"); } }, () => {});
+})();
+</script>
+</body>
+</html>
