@@ -261,7 +261,7 @@ const DAYS = [
   { n: 6, dow: "일", title: "휘트선데이 → 브리즈번", stay: null,
     legs: [
       { road: "", t: "에얼리 비치 → 프로서파인 공항", d: "약 35분", dir: ["Airlie Beach QLD", "Whitsunday Coast Airport"] },
-      { road: "", t: "프로서파인 → 브리즈번", d: "비행 약 1시간 50분" },
+      { road: "", t: "프로서파인 → 브리즈번", d: "JQ835, 13:05 → 14:40" },
     ],
     warn: [
       { t: "공항이 둘이에요", b: "경비행기는 대부분 시내에서 8분 거리인 Whitsunday Airport에서 떠요. 브리즈번행 비행기는 35분 떨어진 Whitsunday Coast Airport(프로서파인)에서 타요. 프로서파인에서 뜨는 경비행기 상품도 있으니 예약할 때 출발 공항을 봐요.", src: [SRC.flights, SRC.flight60] },
@@ -269,7 +269,8 @@ const DAYS = [
 ];
 
 const STOPS = [
-  { id: "bne", day: 1, when: "아침", name: "브리즈번 출발", place: "Brisbane", ll: [-27.470, 153.026], q: "Brisbane QLD" },
+  { id: "bne", day: 1, when: "07:00", name: "렌터카 픽업, 브리즈번 출발", en: "Hertz Eagle Farm", ll: [-27.432, 153.085], q: "Hertz 989 Kingsford Smith Drive Eagle Farm QLD",
+    note: "예약 완료예요. 989 Kingsford Smith Drive, 평일 7시에 열어요. 차는 Toyota RAV4 Hybrid급이고 주행거리는 무제한이에요.", tips: ["운전면허증, 여권, 예약한 신용카드를 챙겨요.", "핸들에 차간 거리 버튼이 있는지 보고 출발해요."] },
   { id: "skydive", day: 1, when: "오전", name: "스카이다이빙", en: "Skydive Noosa", ll: [-26.603, 153.091], q: "Skydive Noosa Marcoola QLD",
     note: "찾아본 업체는 Skydive Noosa예요. 체크인은 선샤인코스트 공항 옆(Marcoola)이고 쿨럼 비치에 내려요. 브리즈번에서 1시간 반이 안 걸려요.",
     tips: ["해변 착지는 날씨에 따라 강변으로 바뀔 수 있어요.", "날씨로 못 뛰면 Day 2 오전이 예비예요."], src: [SRC.skydive] },
@@ -328,11 +329,11 @@ const STOPS = [
   { id: "marina", day: 5, when: "저녁", name: "마리나 산책", at: "airlie" },
 
   { id: "scenic", day: 6, when: "아침", name: "경비행기 투어", en: "Whitsunday Airport", ll: [-20.276, 148.755], q: "Whitsunday Airport Flametree QLD",
-    note: "Day 5에 못 했다면 이날 해요. Heart Reef와 Whitehaven 위를 60–70분 날아요. 오가는 시간까지 2시간쯤 잡아요.", src: [SRC.flights, SRC.flight60] },
-  { id: "ppp", day: 6, when: "오후", name: "프로서파인 공항, 렌트 반납", en: "Whitsunday Coast Airport", ll: [-20.495, 148.552], q: "Whitsunday Coast Airport Proserpine",
-    note: "에얼리 비치에서 차로 35분쯤이에요.", src: [SRC.flights] },
-  { id: "bne-back", day: 6, when: "오후", name: "브리즈번 복귀", en: "Brisbane Airport", far: true, ll: [-27.384, 153.118], q: "Brisbane Airport",
-    note: "직항으로 1시간 50분쯤이에요. 하루 3편 안팎이라 시간표부터 잡아요.", src: [SRC.pppBne, SRC.ppp] },
+    note: "Day 5에 못 했다면 이날 해요. Heart Reef와 Whitehaven 위를 60–70분 날아요. 오가는 시간까지 2시간쯤 잡아요. 10시 반에는 끝나야 공항에 맞춰 가요.", src: [SRC.flights, SRC.flight60] },
+  { id: "ppp", day: 6, when: "11:30까지", name: "프로서파인 공항, 렌트 반납", en: "Hertz Proserpine Airport", ll: [-20.495, 148.552], q: "Whitsunday Coast Airport Proserpine",
+    note: "에얼리 비치에서 차로 35분쯤이라 10시 45분에는 떠나요. 비행기가 13:05라 예약서의 반납 시간(13:00)보다 일찍 돌려줘야 해요.", src: [SRC.flights] },
+  { id: "bne-back", day: 6, when: "13:05", name: "브리즈번 복귀", en: "Jetstar JQ835", far: true, ll: [-27.384, 153.118], q: "Brisbane Airport",
+    note: "프로서파인 13:05 출발, 브리즈번 14:40 도착 직항이에요. 항공사 확정을 기다리는 중이에요.", src: [SRC.ppp] },
   { id: "heart", day: 6, rec: true, name: "Heart Reef", ll: [-19.757, 149.243], q: "Heart Reef Great Barrier Reef",
     note: "하트 모양 산호초예요. 고른 경비행기 코스에 들어 있는지 봐요.", src: [SRC.flight60] },
 ];
@@ -342,8 +343,8 @@ const BOOK = [
   ["K'gari 당일 투어", "Day 3. 저녁에 돌아오는 시간부터 확인해요"],
   ["Whitehaven Beach + Hill Inlet 풀데이 투어", "Day 5. Hill Inlet 전망대와 스팅어 슈트가 들어 있는지 봐요"],
   ["경비행기 투어", "Day 5나 Day 6 아침. 출발 공항을 확인해요"],
-  ["프로서파인 → 브리즈번 항공권", "Day 6 오후"],
-  ["렌터카", "브리즈번에서 빌려 프로서파인 공항에 반납해요. 편도 반납이 되는지, 추가 요금이 있는지 물어봐요"],
+  ["프로서파인 → 브리즈번 항공권", "Jetstar JQ835, Day 6 13:05. 결제했고 항공사 확정을 기다려요"],
+  ["렌터카", "예약 완료. Hertz Eagle Farm에서 Day 1 07:00에 받아 Day 6에 프로서파인 공항에 반납해요"],
   ["숙소 5박", "누사 1박은 예약 완료. Hervey Bay 1박, Rockhampton 1박, Airlie Beach 2박이 남았어요"],
 ];
 
@@ -402,7 +403,7 @@ const SPOTS = [
   { id: "e-fatfrog", day: 6, kind: "eat", area: "cannonvale", name: "Fat Frog Beach Cafe", where: "캐논베일 Coral Esplanade", tags: ["카페"], note: "현지인이 아끼는 해변 카페예요. 프로서파인 공항 가는 방향에 있어요.", q: "Fat Frog Beach Cafe Cannonvale", src: [SRC.twHotels, SRC.twApts] },
 ];
 const ROUTES = [
-  { day: 1, pts: [[-27.470, 153.026], [-27.30, 153.02], [-27.085, 152.975], [-26.90, 152.99], [-26.80, 153.02], [-26.72, 153.05], [-26.65, 153.07], [-26.603, 153.085], [-26.528, 153.082], [-26.46, 153.08], [-26.40, 153.065], [-26.3862, 153.0905]] },
+  { day: 1, pts: [[-27.432, 153.085], [-27.38, 153.04], [-27.30, 153.02], [-27.085, 152.975], [-26.90, 152.99], [-26.80, 153.02], [-26.72, 153.05], [-26.65, 153.07], [-26.603, 153.085], [-26.528, 153.082], [-26.46, 153.08], [-26.40, 153.065], [-26.3862, 153.0905]] },
   { day: 2, pts: [[-26.3862, 153.0905], [-26.40, 153.05], [-26.477, 152.951], [-26.56, 152.955], [-26.627, 152.959], [-26.690, 152.893], [-26.760, 152.850], [-26.690, 152.893], [-26.627, 152.959], [-26.48, 152.96], [-26.417, 152.911], [-26.32, 152.80], [-26.19, 152.69], [-26.03, 152.62], [-25.726, 152.583], [-25.54, 152.70], [-25.40, 152.76], [-25.290, 152.845]] },
   { day: 3, pts: [[-25.290, 152.845], [-25.30, 152.90], [-25.416, 152.913]] },
   { day: 3, pts: [[-25.290, 152.845], [-25.347, 152.598], [-25.237, 152.279], [-25.213, 152.036], [-24.993, 151.957], [-24.66, 151.72], [-24.329, 151.561], [-24.243, 151.496], [-24.005, 151.334], [-23.98, 151.20], [-23.812, 150.977], [-23.65, 150.65], [-23.378, 150.512]] },
