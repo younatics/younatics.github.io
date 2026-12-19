@@ -202,7 +202,6 @@ const SRC = {
   toSunshine: ["timeout.com 선샤인코스트 맛집", "https://timeout.com/australia/restaurants/best-restaurants-on-the-sunshine-coast"],
   vscMaleny: ["visitsunshinecoast.com 멜레니", "https://www.visitsunshinecoast.com/guide/where-to-eat-in-maleny"],
   vscHinter: ["visitsunshinecoast.com 힌터랜드", "https://www.visitsunshinecoast.com/guide/taste-the-flavours-of-the-sunshine-coast-hinterland"],
-  atMool: ["australiantraveller.com 물룰라바 숙소", "https://australiantraveller.com/qld/sunshine-coast/mooloolaba-accommodation"],
   atHerveyEat: ["australiantraveller.com 허비베이 맛집", "https://www.australiantraveller.com/qld/fraser-coast/hervey-bay/best-hervey-bay-restaurants/"],
   atHerveyStay: ["australiantraveller.com 허비베이 숙소", "https://www.australiantraveller.com/qld/fraser-coast/hervey-bay/best-hervey-bay-accommodation/"],
   twHotels: ["tourismwhitsundays.com.au 호텔", "https://www.tourismwhitsundays.com.au/blog/top-hotels-in-airlie-beach"],
@@ -242,21 +241,19 @@ const SRC = {
 };
 
 const DAYS = [
-  { n: 1, dow: "화", title: "브리즈번 → 누사", stay: "누사",
+  { n: 1, dow: "화", title: "브리즈번 → 누사", stay: "Peppers Noosa Resort & Villas, 예약 완료. 체크인 14:00, 체크아웃 10:00예요.",
     legs: [{ road: "BRUCE HWY", t: "브리즈번 → 누사", d: "약 140 km", dir: ["Brisbane QLD", "Noosa Heads QLD"] }] },
-  { n: 2, dow: "수", title: "선샤인코스트: 마켓과 힌터랜드", stay: "Sunshine Coast. 숙소 위치가 아직 없어서 지도의 선은 마루치도어까지 그렸어요.",
-    tip: "유먼디 → 몬트빌 → 멜레니 → 전망대 순서로 가면 북쪽에서 남쪽으로 한 방향이에요." },
-  { n: 3, dow: "목", title: "선샤인코스트 → 허비베이 → K'gari", stay: "Hervey Bay",
-    legs: [{ road: "BRUCE HWY", t: "선샤인코스트 → 허비베이", d: "약 3시간", dir: ["Maroochydore QLD", "Hervey Bay QLD"] }],
+  { n: 2, dow: "수", title: "마켓과 힌터랜드 → 허비베이", stay: "Hervey Bay",
+    legs: [{ road: "BRUCE HWY", t: "멜레니 → 허비베이", d: "약 220 km, 3시간쯤", dir: ["Maleny QLD", "Hervey Bay QLD"] }],
+    tip: "유먼디 → 몬트빌 → 멜레니 순서로 보고 멜레니에서 바로 북쪽으로 올라가요. 숙소 체크아웃이 10시예요." },
+  { n: 3, dow: "목", title: "K'gari 당일 투어 → 록햄프턴", stay: "Rockhampton",
+    legs: [{ road: "BRUCE HWY", t: "허비베이 → 록햄프턴", d: "약 390 km, 5시간쯤", dir: ["Hervey Bay QLD", "Rockhampton QLD"] }],
     warn: [
-      { t: "K'gari 투어 시간이 계획과 다를 수 있어요", b: "찾아본 허비베이 출발 당일 투어는 아침 7–8시에 태우러 와서 8:30 배로 들어가고 저녁 5:30–6:30에 돌아와요. 2일 투어도 둘째 날 저녁 6–7시에 돌아와요. 지금 계획은 Day 3 점심 뒤에 시작해 Day 4 오전에 끝나요. 이 시간에 맞는 상품이 있는지 예약 전에 확인해요.", src: [SRC.kgariDay, SRC.kgari2] },
+      { t: "투어 뒤에 떠나면 록햄프턴에 자정 무렵 도착해요", b: "찾아본 허비베이 출발 당일 투어는 아침 7–8시에 태우러 와서 저녁 5:30–6:30에 돌아와요. 그 뒤에 390 km를 달리면 밤 11시 반에서 자정쯤 도착해요. 해 진 뒤에는 캥거루가 많이 움직여요. 운전을 나눠 맡고, 숙소에 늦은 체크인이 되는지 예약할 때 물어봐요. 일찍 돌아오는 투어가 있으면 그쪽이 나아요.", src: [SRC.kgariDay, SRC.tired, SRC.longTrip] },
       { t: "딩고를 만나면", b: "먹이를 주거나 음식을 밖에 두면 벌금을 내요. 다가와도 뛰지 않아요. 해변도 딩고가 다니는 곳이에요.", src: [SRC.dingo] },
     ] },
-  { n: 4, dow: "금", title: "K'gari 마무리 → 에얼리 비치", stay: "Airlie Beach",
-    legs: [{ road: "BRUCE HWY", t: "허비베이 → 에얼리 비치", d: "864–874 km, 쉬지 않고 9시간 반에서 10시간 20분", dir: ["Hervey Bay QLD", "Airlie Beach QLD"] }],
-    warn: [
-      { t: "밤 운전 10시간이 이 일정에서 가장 위험해요", b: "16시에 떠나 쉬는 시간을 넣으면 새벽 2–3시에 도착해요. 퀸즐랜드 정부는 2시간마다 15분씩 쉬고 하루 10시간 넘게 운전하지 말라고 안내해요. 해 질 녘에는 캥거루가 많이 움직이고 소가 길에 서 있기도 해요. 운전을 나눠 맡고, Day 5 아침 투어 집합 시간도 같이 봐요.", src: [SRC.drive, SRC.tired, SRC.longTrip] },
-    ] },
+  { n: 4, dow: "금", title: "록햄프턴 → 에얼리 비치", stay: "Airlie Beach",
+    legs: [{ road: "BRUCE HWY", t: "록햄프턴 → 에얼리 비치", d: "약 480 km, 5시간 반에서 6시간", dir: ["Rockhampton QLD", "Airlie Beach QLD"] }] },
   { n: 5, dow: "토", title: "휘트선데이 첫날", stay: "Airlie Beach. 숙소 후보는 Day 4에 있어요.",
     warn: [
       { t: "11월부터 5월은 해파리 철이에요", b: "이때는 Whitehaven에서도 스팅어 슈트를 입길 권해요. 투어에서 빌려주는지 예약할 때 확인해요.", src: [SRC.stinger, SRC.suits] },
@@ -279,6 +276,8 @@ const STOPS = [
   { id: "noosa", day: 1, when: "오후", name: "누사 메인비치와 Hastings Street", place: "Noosa Heads", ll: [-26.3862, 153.0905], q: "Hastings Street Noosa Heads QLD" },
   { id: "noosa-np", day: 1, when: "오후", name: "누사 국립공원", en: "Noosa National Park", ll: [-26.381, 153.104], q: "Noosa National Park Headland Section",
     tips: ["주차장이 작아서 성수기에는 걸어가길 권해요. Hastings Street에서 Tea Tree Bay까지 왕복 3.5 km, 50분쯤이에요.", "길가 나무 위에 코알라가 보일 때가 있어요.", "공원 쪽 해변은 안전요원이 없어서 수영을 권하지 않아요."], src: [SRC.noosaWalk, SRC.noosaSafe, SRC.noosaBlog] },
+  { id: "peppers", day: 1, when: "14:00부터", name: "숙소 체크인", en: "Peppers Noosa Resort & Villas", ll: [-26.3915, 153.0935], q: "Peppers Noosa Resort & Villas",
+    note: "예약 완료예요. 2베드룸 아파트에서 1박하고 다음 날 10:00에 체크아웃해요." },
   { id: "hells-gates", day: 1, rec: true, name: "Hell's Gates와 Fairy Pools", ll: [-26.3795, 153.1185], q: "Hell's Gates Noosa National Park",
     note: "국립공원 해안길 끝의 절벽 전망대와 바위 웅덩이예요. Fairy Pools는 표지판이 없고 미끄러운 바위를 내려가야 해서 물이 빠졌을 때만 가요.", src: [SRC.noosaBlog] },
 
@@ -288,7 +287,7 @@ const STOPS = [
   { id: "montville", day: 2, when: "오후", name: "몬트빌", en: "Montville", ll: [-26.690, 152.893], q: "Montville QLD" },
   { id: "maleny", day: 2, when: "오후", name: "멜레니", en: "Maleny", ll: [-26.760, 152.850], q: "Maleny QLD" },
   { id: "ghm", day: 2, when: "오후", name: "글래스하우스 마운틴 전망대", en: "Glass House Mountains Lookout", ll: [-26.940, 152.895], q: "Glass House Mountains Lookout",
-    note: "멜레니에서 남쪽으로 차로 35분쯤이에요.", src: [SRC.hinter] },
+    note: "멜레니에서 남쪽으로 차로 35분쯤이에요. 허비베이와 반대 방향이라 들르면 도착이 1시간 넘게 늦어져요.", src: [SRC.hinter] },
   { id: "kondalilla", day: 2, rec: true, name: "Kondalilla Falls", ll: [-26.672, 152.868], q: "Kondalilla Falls",
     note: "몬트빌에서 차로 5분이에요. 90 m 넘게 떨어지는 폭포와 숲길이 있어요.", src: [SRC.hinter] },
   { id: "gerrards", day: 2, rec: true, name: "Gerrards Lookout", ll: [-26.728, 152.876], q: "Gerrards Lookout Balmoral Ridge QLD",
@@ -296,30 +295,27 @@ const STOPS = [
   { id: "cairncross", day: 2, rec: true, name: "Mary Cairncross Scenic Reserve", ll: [-26.780, 152.881], q: "Mary Cairncross Scenic Reserve",
     note: "멜레니에서 10분이에요. 우림 산책로가 있고 카페에서 Glass House Mountains가 보여요. 입장료는 기부로 내요.", src: [SRC.hinter] },
 
-  { id: "hervey", day: 3, when: "오전", name: "허비베이 도착, 점심", place: "Hervey Bay", ll: [-25.290, 152.845], q: "Hervey Bay QLD" },
-  { id: "kgari", day: 3, when: "점심 이후", name: "K'gari 투어 시작", en: "River Heads 선착장", ll: [-25.416, 152.913], q: "River Heads Ferry Terminal QLD",
-    note: "찾아본 투어는 River Heads에서 배를 타요.", tips: ["일반 렌터카로는 섬에 못 들어가요. 모래길이라 차체가 높은 4WD만 다녀요."], src: [SRC.kgariDay, SRC.kgariRoad] },
+  { id: "hervey", day: 2, when: "저녁", name: "허비베이 도착", place: "Hervey Bay", ll: [-25.290, 152.845], q: "Hervey Bay QLD" },
+  { id: "pier", day: 2, rec: true, name: "Urangan Pier", ll: [-25.283, 152.912], q: "Urangan Pier Hervey Bay",
+    note: "868 m 길이의 부두예요. 해 질 녘 산책 자리로 꼽혀요. 입장과 주차가 무료예요.", src: [SRC.pier, SRC.pierAt] },
+
+  { id: "kgari", day: 3, when: "아침 7–8시", name: "K'gari 당일 투어", en: "River Heads 선착장", ll: [-25.416, 152.913], q: "River Heads Ferry Terminal QLD",
+    note: "찾아본 투어는 숙소로 태우러 와서 River Heads에서 배를 타요.", tips: ["일반 렌터카로는 섬에 못 들어가요. 모래길이라 차체가 높은 4WD만 다녀요.", "아래 네 곳이 일정에 다 들어 있는지 예약할 때 봐요."], src: [SRC.kgariDay, SRC.kgariRoad] },
   { id: "mckenzie", day: 3, when: "섬 안", name: "Lake McKenzie", en: "Boorangoora", star: true, ll: [-25.447, 153.053], q: "Lake McKenzie K'gari",
     tips: ["여름 방학과 부활절에는 들어가는 길이 막혀요."], src: [SRC.kgariBefore] },
   { id: "beach75", day: 3, when: "섬 안", name: "75 Mile Beach", ll: [-25.420, 153.165], q: "75 Mile Beach K'gari" },
   { id: "maheno", day: 3, when: "섬 안", name: "Maheno Shipwreck", ll: [-25.267, 153.238], q: "Maheno Shipwreck K'gari" },
   { id: "eli", day: 3, when: "섬 안", name: "Eli Creek", ll: [-25.305, 153.213], q: "Eli Creek K'gari" },
-  { id: "pier", day: 3, rec: true, name: "Urangan Pier", ll: [-25.283, 152.912], q: "Urangan Pier Hervey Bay",
-    note: "868 m 길이의 부두예요. 해 질 녘 산책 자리로 꼽혀요. 입장과 주차가 무료예요.", src: [SRC.pier, SRC.pierAt] },
   { id: "champagne", day: 3, rec: true, name: "Champagne Pools와 The Pinnacles", ll: [-24.990, 153.350], q: "Champagne Pools K'gari",
-    note: "2일 투어 일정에 들어가는 곳이에요. 고른 투어에 있는지 봐요.", src: [SRC.kgariCoach] },
+    note: "2일 투어 일정에 들어가는 곳이에요. 당일 투어에는 빠진 경우가 많으니 고른 투어에 있는지 봐요.", src: [SRC.kgariCoach] },
 
-  { id: "kgari-more", day: 4, when: "오전~오후", name: "K'gari 추가 일정", note: "투어가 오전에 끝나면 허비베이로 돌아와 점심을 먹고 쉬어요." },
-  { id: "depart", day: 4, when: "16:00", name: "허비베이 출발", at: "hervey" },
-  { id: "airlie", day: 4, when: "밤늦게", name: "에얼리 비치 도착", place: "Airlie Beach", ll: [-20.268, 148.718], q: "Airlie Beach QLD" },
-  { id: "bundaberg", day: 4, rec: true, name: "번다버그", en: "Bundaberg", ll: [-24.866, 152.349], q: "Bundaberg QLD",
-    note: "고속도로에서 조금 벗어나요. 이 구간에서 들를 만한 곳으로 꼽혀요.", src: [SRC.drive] },
-  { id: "agnes", day: 4, rec: true, name: "Agnes Water와 1770", ll: [-24.212, 151.903], q: "Agnes Water QLD",
-    note: "바닷가 마을이에요. 고속도로에서 한참 들어가야 해서 시간을 따로 낼 때만 가요.", src: [SRC.drive] },
-  { id: "rocky", day: 4, rec: true, name: "록햄프턴", en: "Rockhampton", ll: [-23.378, 150.512], q: "Rockhampton QLD",
-    note: "길의 중간쯤이에요. 저녁과 주유를 여기서 해결하면 좋아요." },
+  { id: "depart", day: 3, when: "저녁", name: "허비베이 출발", at: "hervey" },
+  { id: "rocky", day: 3, when: "밤", name: "록햄프턴 도착", en: "Rockhampton", ll: [-23.378, 150.512], q: "Rockhampton QLD" },
+
+  { id: "rocky-dep", day: 4, when: "아침", name: "록햄프턴 출발", at: "rocky" },
+  { id: "airlie", day: 4, when: "오후", name: "에얼리 비치 도착", place: "Airlie Beach", ll: [-20.268, 148.718], q: "Airlie Beach QLD" },
   { id: "mackay", day: 4, rec: true, name: "맥케이", en: "Mackay", ll: [-21.144, 149.186], q: "Mackay QLD",
-    note: "에얼리 비치까지 두 시간쯤 남는 마지막 큰 도시예요.", src: [SRC.drive] },
+    note: "에얼리 비치까지 두 시간쯤 남는 마지막 큰 도시예요. 점심과 주유를 여기서 해요.", src: [SRC.drive] },
   { id: "hillsborough", day: 4, rec: true, name: "Cape Hillsborough", ll: [-20.921, 149.045], q: "Cape Hillsborough Beach QLD",
     note: "해 뜰 무렵 해변에 왈라비와 캥거루가 내려와요. 근처에서 하룻밤 잘 때만 볼 수 있어요.", src: [SRC.wallaby] },
 
@@ -343,12 +339,12 @@ const STOPS = [
 
 const BOOK = [
   ["스카이다이빙", "Day 1 오전, 예비는 Day 2 오전"],
-  ["K'gari 투어", "Day 3–4. 출발과 복귀 시간부터 확인해요"],
+  ["K'gari 당일 투어", "Day 3. 저녁에 돌아오는 시간부터 확인해요"],
   ["Whitehaven Beach + Hill Inlet 풀데이 투어", "Day 5. Hill Inlet 전망대와 스팅어 슈트가 들어 있는지 봐요"],
   ["경비행기 투어", "Day 5나 Day 6 아침. 출발 공항을 확인해요"],
   ["프로서파인 → 브리즈번 항공권", "Day 6 오후"],
   ["렌터카", "브리즈번에서 빌려 프로서파인 공항에 반납해요. 편도 반납이 되는지, 추가 요금이 있는지 물어봐요"],
-  ["숙소 5박", "누사 1박, Sunshine Coast 1박, Hervey Bay 1박, Airlie Beach 2박"],
+  ["숙소 5박", "누사 1박은 예약 완료. Hervey Bay 1박, Rockhampton 1박, Airlie Beach 2박이 남았어요"],
 ];
 
 /* 지도에 그리는 선. 길 모양은 대략이고, 실제 길 안내는 표지판을 눌러 구글 지도로 본다. */
@@ -356,13 +352,13 @@ const arc = (a, b, c) => Array.from({ length: 25 }, (_, i) => { const t = i / 24
 /* 밥집과 숙소 후보. 가격 표시($)는 출처가 매긴 등급이고, 지도에는 동네마다 핀 하나로 묶어 그린다. */
 const AREAS = {
   hastings: ["누사 Hastings St", -26.3872, 153.0910], noosaville: ["누사빌", -26.4010, 153.0710], eumundi: ["유먼디", -26.4765, 152.9517],
-  montville: ["몬트빌", -26.6811, 152.8764], maleny: ["멜레니", -26.7590, 152.8505], mooloolaba: ["물룰라바", -26.6810, 153.1195],
+  montville: ["몬트빌", -26.6811, 152.8764], maleny: ["멜레니", -26.7590, 152.8505],
   scarness: ["허비베이 Scarness", -25.2835, 152.8551], torquay: ["허비베이 Torquay", -25.2843, 152.8640], urangan: ["허비베이 Urangan", -25.2930, 152.9080],
   miriamvale: ["미리엄 베일", -24.3287, 151.5620], rockhampton: ["록햄프턴", -23.3855, 150.5143], airlie: ["에얼리 비치", -20.2690, 148.7208], cannonvale: ["캐논베일", -20.2735, 148.6979],
 };
 const TIPS = {
-  eat: { 4: "밤에는 식당이 닫을 수 있어요. 떠나기 전에 허비베이에서 먹고 간식을 챙기는 편이 안전해요.", 5: "투어에서 돌아와 먹는 저녁 기준이에요.", 6: "공항 가기 전 아침 기준이에요." },
-  bed: { 1: "네 명이면 2베드룸 아파트 한 채가 방 두 개보다 편해요. 가격은 날짜마다 달라 적지 않았어요.", 2: "물룰라바 기준이에요. 누사에서 이틀 묵으면 짐을 안 싸도 되고 Day 3 운전이 짧아져요. 대신 Day 2 저녁에 돌아오는 길이 길어요.", 3: "2일 투어를 고르면 섬 안에서 자는 상품인지 먼저 확인해요.", 4: "Day 4, 5 이틀 묵어요. 새벽 2~3시 도착이라 늦은 체크인 방법을 예약할 때 꼭 물어봐요." },
+  eat: { 2: "허비베이에 도착해서 먹는 저녁 기준이에요.", 3: "투어 뒤에 바로 떠나면 길에서 먹을 곳이 마땅치 않아요. 허비베이에서 포장해 가는 편이 안전해요.", 5: "투어에서 돌아와 먹는 저녁 기준이에요.", 6: "공항 가기 전 아침 기준이에요." },
+  bed: { 1: "Peppers Noosa Resort & Villas로 예약했어요. 아래는 찾아봤던 다른 후보예요.", 2: "Day 3 아침에 투어 차가 태우러 오는 숙소인지 예약할 때 봐요.", 4: "Day 4, 5 이틀 묵어요." },
 };
 const SPOTS = [
   { id: "e-bettys", day: 1, kind: "eat", area: "hastings", name: "Betty's Burgers", where: "50 Hastings St", tags: ["버거", "$"], note: "누사에서 시작한 버거 가게예요. 포장해서 메인비치에서 먹기 좋아요.", q: "Betty's Burgers Noosa Heads", src: [SRC.toNoosaEat] },
@@ -379,24 +375,19 @@ const SPOTS = [
   { id: "e-flamehill", day: 2, kind: "eat", area: "montville", name: "Flame Hill Vineyard", where: "몬트빌", tags: ["와이너리 식당"], note: "포도밭을 내려다보며 점심을 먹어요.", q: "Flame Hill Vineyard Montville", src: [SRC.vscHinter] },
   { id: "e-malenyfood", day: 2, kind: "eat", area: "maleny", name: "Maleny Food Co", where: "멜레니 Maple St", tags: ["치즈·젤라토·델리"], note: "치즈가 250종 넘게 있고 젤라토를 매일 만들어요. 아침이나 점심도 돼요.", q: "Maleny Food Co", src: [SRC.vscMaleny, SRC.vscHinter] },
   { id: "e-frank", day: 2, kind: "eat", area: "maleny", name: "Frank Food & Wine", where: "멜레니", tags: ["브런치"], note: "브런치 메뉴를 오후 2시까지 해요.", q: "Frank Food and Wine Maleny", src: [SRC.vscMaleny] },
-  { id: "e-riceboi", day: 2, kind: "eat", area: "mooloolaba", name: "Rice Boi", where: "물룰라바 The Wharf", tags: ["아시안 길거리 음식", "$$"], note: "바오, 덮밥, 라멘, 만두를 내고 강이 보여요. 물룰라바에서 묵는 날 저녁으로 좋아요.", q: "Rice Boi Mooloolaba", src: [SRC.toSunshine] },
-  { id: "e-spero", day: 2, kind: "eat", area: "mooloolaba", name: "Spero", where: "물룰라바 The Wharf", tags: ["모던 그리스", "$$"], note: "숯불에 구운 문어와 양 어깨살을 내요.", q: "Spero Mooloolaba", src: [SRC.toSunshine] },
-  { id: "b-landmark", day: 2, kind: "bed", area: "mooloolaba", name: "Landmark Resort and Spa", where: "11 Mooloolaba Esplanade", tags: ["1~3베드룸", "$$"], note: "에스플러네이드에 바로 붙어 있어요. 라군식 수영장과 옥상 스파가 있어요.", q: "Landmark Resort Mooloolaba", src: [SRC.atMool] },
-  { id: "b-mantramool", day: 2, kind: "bed", area: "mooloolaba", name: "Mantra Mooloolaba Beach", where: "7 Venning St", tags: ["1~3베드룸", "$$$"], note: "방마다 발코니가 있어요. 바다까지 걸어서 10분이에요.", q: "Mantra Mooloolaba Beach", src: [SRC.atMool] },
-  { id: "b-pandanus", day: 2, kind: "bed", area: "mooloolaba", name: "Pandanus Mooloolaba", where: "21 Smith St", tags: ["1~4베드룸 아파트", "$$$"], note: "거실과 주방이 넓어 직접 해 먹기 좋아요.", q: "Pandanus Mooloolaba", src: [SRC.atMool] },
 
-  { id: "e-enzos", day: 3, kind: "eat", area: "scarness", name: "Enzo's on the Beach", where: "351a Esplanade, Scarness", tags: ["브런치·저녁", "$$"], note: "모래사장 옆이라 석양을 보며 저녁 먹기 좋아요. 브런치로도 꼽혀요.", q: "Enzo's on the Beach Hervey Bay", src: [SRC.atHerveyEat] },
-  { id: "e-banksia", day: 3, kind: "eat", area: "torquay", name: "Banksia", where: "381 Esplanade", tags: ["해산물", "$$$"], note: "해산물 플래터가 대표 메뉴예요. 플래터는 하루 전에 주문해야 해요.", q: "Banksia Seafood and Grill Hervey Bay", src: [SRC.atHerveyEat] },
-  { id: "e-maddigans", day: 3, kind: "eat", area: "torquay", name: "Maddigan's", where: "401 Esplanade, Torquay", tags: ["피시앤칩스 포장", "$$"], note: "그날 잡은 생선을 튀겨 주는 포장 가게예요.", q: "Maddigan's Seafood Hervey Bay", src: [SRC.atHerveyEat] },
-  { id: "e-codys", day: 3, kind: "eat", area: "torquay", name: "Cody's Coffee Shack", where: "400 Esplanade, Torquay", tags: ["카페", "$–$$"], note: "커피와 가벼운 식사를 해요. 여는 시간은 가기 전에 확인해요.", q: "Cody's Coffee Shack Hervey Bay", src: [SRC.atHerveyEat] },
-  { id: "e-dock", day: 3, kind: "eat", area: "urangan", name: "The Dock", where: "Urangan 마리나, Mantra 리조트 안", tags: ["스페인 타파스", "$$"], note: "양이 넉넉한 타파스 집이에요.", q: "The Dock Hervey Bay", src: [SRC.atHerveyEat] },
-  { id: "b-oaks", day: 3, kind: "bed", area: "urangan", name: "Oaks Hervey Bay Resort and Spa", where: "569 Esplanade, Urangan", tags: ["1~3베드룸 아파트", "$$$"], note: "바다 바로 앞이고 Urangan Pier까지 걸어가요. Australian Traveller가 첫손에 꼽았어요.", q: "Oaks Hervey Bay Resort and Spa", src: [SRC.atHerveyStay] },
-  { id: "b-mantrahb", day: 3, kind: "bed", area: "urangan", name: "Mantra Hervey Bay", where: "Buccaneer Dr, Urangan 마리나", tags: ["3베드룸까지", "$$–$$$"], note: "마리나 바로 옆 리조트예요.", q: "Mantra Hervey Bay", src: [SRC.atHerveyStay] },
-  { id: "b-ramada", day: 3, kind: "bed", area: "urangan", name: "Ramada by Wyndham Hervey Bay", where: "627 Esplanade, Urangan", tags: ["2베드룸까지", "$$$"], note: "스튜디오부터 2베드룸 아파트까지 있어요.", q: "Ramada by Wyndham Hervey Bay", src: [SRC.atHerveyStay] },
-  { id: "b-breakfree", day: 3, kind: "bed", area: "urangan", name: "BreakFree Great Sandy Straits", where: "Urangan", tags: ["리조트", "$$"], note: "마리나까지 걸어가요. 무료 와이파이는 없다고 해요.", q: "BreakFree Great Sandy Straits", src: [SRC.atHerveyStay] },
+  { id: "e-enzos", day: 2, kind: "eat", area: "scarness", name: "Enzo's on the Beach", where: "351a Esplanade, Scarness", tags: ["브런치·저녁", "$$"], note: "모래사장 옆이라 석양을 보며 저녁 먹기 좋아요. 브런치로도 꼽혀요.", q: "Enzo's on the Beach Hervey Bay", src: [SRC.atHerveyEat] },
+  { id: "e-banksia", day: 2, kind: "eat", area: "torquay", name: "Banksia", where: "381 Esplanade", tags: ["해산물", "$$$"], note: "해산물 플래터가 대표 메뉴예요. 플래터는 하루 전에 주문해야 해요.", q: "Banksia Seafood and Grill Hervey Bay", src: [SRC.atHerveyEat] },
+  { id: "e-maddigans", day: 2, kind: "eat", area: "torquay", name: "Maddigan's", where: "401 Esplanade, Torquay", tags: ["피시앤칩스 포장", "$$"], note: "그날 잡은 생선을 튀겨 주는 포장 가게예요.", q: "Maddigan's Seafood Hervey Bay", src: [SRC.atHerveyEat] },
+  { id: "e-codys", day: 2, kind: "eat", area: "torquay", name: "Cody's Coffee Shack", where: "400 Esplanade, Torquay", tags: ["카페", "$–$$"], note: "커피와 가벼운 식사를 해요. 여는 시간은 가기 전에 확인해요.", q: "Cody's Coffee Shack Hervey Bay", src: [SRC.atHerveyEat] },
+  { id: "e-dock", day: 2, kind: "eat", area: "urangan", name: "The Dock", where: "Urangan 마리나, Mantra 리조트 안", tags: ["스페인 타파스", "$$"], note: "양이 넉넉한 타파스 집이에요.", q: "The Dock Hervey Bay", src: [SRC.atHerveyEat] },
+  { id: "b-oaks", day: 2, kind: "bed", area: "urangan", name: "Oaks Hervey Bay Resort and Spa", where: "569 Esplanade, Urangan", tags: ["1~3베드룸 아파트", "$$$"], note: "바다 바로 앞이고 Urangan Pier까지 걸어가요. Australian Traveller가 첫손에 꼽았어요.", q: "Oaks Hervey Bay Resort and Spa", src: [SRC.atHerveyStay] },
+  { id: "b-mantrahb", day: 2, kind: "bed", area: "urangan", name: "Mantra Hervey Bay", where: "Buccaneer Dr, Urangan 마리나", tags: ["3베드룸까지", "$$–$$$"], note: "마리나 바로 옆 리조트예요.", q: "Mantra Hervey Bay", src: [SRC.atHerveyStay] },
+  { id: "b-ramada", day: 2, kind: "bed", area: "urangan", name: "Ramada by Wyndham Hervey Bay", where: "627 Esplanade, Urangan", tags: ["2베드룸까지", "$$$"], note: "스튜디오부터 2베드룸 아파트까지 있어요.", q: "Ramada by Wyndham Hervey Bay", src: [SRC.atHerveyStay] },
+  { id: "b-breakfree", day: 2, kind: "bed", area: "urangan", name: "BreakFree Great Sandy Straits", where: "Urangan", tags: ["리조트", "$$"], note: "마리나까지 걸어가요. 무료 와이파이는 없다고 해요.", q: "BreakFree Great Sandy Straits", src: [SRC.atHerveyStay] },
 
-  { id: "e-bigcrab", day: 4, kind: "eat", area: "miriamvale", name: "The Big Crab", where: "미리엄 베일 Shell 주유소", tags: ["머드크랩 샌드위치"], note: "브루스 하이웨이에서 이름난 간식 집이에요. 여는 시간을 찾지 못했으니 지나기 전에 확인해요.", q: "The Big Crab Miriam Vale", src: [SRC.racq] },
-  { id: "e-greatwestern", day: 4, kind: "eat", area: "rockhampton", name: "The Great Western Hotel", where: "록햄프턴 Stanley St", tags: ["스테이크 펍"], note: "저녁 주방이 수~일 17:00~20:30이에요. 허비베이에서 390km쯤이라 16시에 떠나면 닫은 뒤에 도착해요.", q: "The Great Western Hotel Rockhampton", src: [SRC.gwh] },
+  { id: "e-bigcrab", day: 3, kind: "eat", area: "miriamvale", name: "The Big Crab", where: "미리엄 베일 Shell 주유소", tags: ["머드크랩 샌드위치"], note: "브루스 하이웨이에서 이름난 간식 집이에요. 여는 시간을 찾지 못했으니 지나기 전에 확인해요.", q: "The Big Crab Miriam Vale", src: [SRC.racq] },
+  { id: "e-greatwestern", day: 3, kind: "eat", area: "rockhampton", name: "The Great Western Hotel", where: "록햄프턴 Stanley St", tags: ["스테이크 펍"], note: "저녁 주방이 수~일 17:00~20:30이에요. 투어를 마치고 떠나면 닫은 뒤에 도착해요.", q: "The Great Western Hotel Rockhampton", src: [SRC.gwh] },
   { id: "b-boathouse", day: 4, days: [4, 5], kind: "bed", area: "airlie", name: "The Boathouse Apartments", where: "마리나 옆", tags: ["2~3베드룸 아파트"], note: "카페, 가게, 페리 타는 곳까지 평지로 5분이에요. 라군식 수영장이 있어요.", q: "The Boathouse Apartments Airlie Beach", src: [SRC.twApts, SRC.twHotels] },
   { id: "b-watersedge", day: 4, days: [4, 5], kind: "bed", area: "airlie", name: "at Water's Edge Resort", where: "중심가에서 100m", tags: ["1~2베드룸 아파트"], note: "최근에 고친 아파트예요. 발코니에서 바다가 보여요.", q: "at Water's Edge Resort Airlie Beach", src: [SRC.twApts, SRC.twHotels] },
   { id: "b-martinique", day: 4, days: [4, 5], kind: "bed", area: "airlie", name: "Martinique Whitsunday", where: "시내에서 300m 언덕", tags: ["1~3베드룸 아파트"], note: "16채뿐인 작은 곳이에요. 인피니티 풀이 있고 Port of Airlie까지 걸어가요.", q: "Martinique Whitsunday Airlie Beach", src: [SRC.twApts, SRC.twHotels] },
@@ -412,10 +403,11 @@ const SPOTS = [
 ];
 const ROUTES = [
   { day: 1, pts: [[-27.470, 153.026], [-27.30, 153.02], [-27.085, 152.975], [-26.90, 152.99], [-26.80, 153.02], [-26.72, 153.05], [-26.65, 153.07], [-26.603, 153.085], [-26.528, 153.082], [-26.46, 153.08], [-26.40, 153.065], [-26.3862, 153.0905]] },
-  { day: 2, pts: [[-26.3862, 153.0905], [-26.40, 153.05], [-26.477, 152.951], [-26.56, 152.955], [-26.627, 152.959], [-26.690, 152.893], [-26.760, 152.850], [-26.80, 152.88], [-26.84, 152.88], [-26.940, 152.895], [-26.86, 152.96], [-26.80, 153.02], [-26.72, 153.05], [-26.655, 153.085]] },
-  { day: 3, pts: [[-26.655, 153.085], [-26.62, 152.98], [-26.48, 152.96], [-26.417, 152.911], [-26.32, 152.80], [-26.19, 152.69], [-26.03, 152.62], [-25.726, 152.583], [-25.54, 152.70], [-25.40, 152.76], [-25.290, 152.845], [-25.30, 152.90], [-25.416, 152.913]] },
+  { day: 2, pts: [[-26.3862, 153.0905], [-26.40, 153.05], [-26.477, 152.951], [-26.56, 152.955], [-26.627, 152.959], [-26.690, 152.893], [-26.760, 152.850], [-26.690, 152.893], [-26.627, 152.959], [-26.48, 152.96], [-26.417, 152.911], [-26.32, 152.80], [-26.19, 152.69], [-26.03, 152.62], [-25.726, 152.583], [-25.54, 152.70], [-25.40, 152.76], [-25.290, 152.845]] },
+  { day: 3, pts: [[-25.290, 152.845], [-25.30, 152.90], [-25.416, 152.913]] },
+  { day: 3, pts: [[-25.290, 152.845], [-25.347, 152.598], [-25.237, 152.279], [-25.213, 152.036], [-24.993, 151.957], [-24.66, 151.72], [-24.329, 151.561], [-24.243, 151.496], [-24.005, 151.334], [-23.98, 151.20], [-23.812, 150.977], [-23.65, 150.65], [-23.378, 150.512]] },
   { day: 3, soft: true, pts: [[-25.416, 152.913], [-25.455, 152.990], [-25.477, 153.062], [-25.447, 153.053], [-25.51, 153.125], [-25.420, 153.165], [-25.305, 153.213], [-25.267, 153.238]] },
-  { day: 4, pts: [[-25.290, 152.845], [-25.347, 152.598], [-25.237, 152.279], [-25.213, 152.036], [-24.993, 151.957], [-24.66, 151.72], [-24.329, 151.561], [-24.243, 151.496], [-24.005, 151.334], [-23.98, 151.20], [-23.812, 150.977], [-23.65, 150.65], [-23.378, 150.512], [-23.13, 150.38], [-22.93, 150.12], [-22.813, 149.888], [-22.64, 149.60], [-22.37, 149.46], [-22.12, 149.52], [-21.91, 149.413], [-21.70, 149.35], [-21.61, 149.245], [-21.422, 149.217], [-21.144, 149.186], [-21.06, 149.09], [-21.04, 148.93], [-20.898, 148.770], [-20.71, 148.60], [-20.402, 148.581], [-20.36, 148.63], [-20.285, 148.69], [-20.268, 148.718]] },
+  { day: 4, pts: [[-23.378, 150.512], [-23.13, 150.38], [-22.93, 150.12], [-22.813, 149.888], [-22.64, 149.60], [-22.37, 149.46], [-22.12, 149.52], [-21.91, 149.413], [-21.70, 149.35], [-21.61, 149.245], [-21.422, 149.217], [-21.144, 149.186], [-21.06, 149.09], [-21.04, 148.93], [-20.898, 148.770], [-20.71, 148.60], [-20.402, 148.581], [-20.36, 148.63], [-20.285, 148.69], [-20.268, 148.718]] },
   { day: 5, soft: true, pts: [[-20.264, 148.722], [-20.22, 148.80], [-20.16, 148.89], [-20.128, 148.935], [-20.15, 149.00], [-20.21, 149.05], [-20.243, 149.030], [-20.283, 149.055]] },
   { day: 6, air: true, pts: [[-20.276, 148.755], [-20.28, 149.04], [-19.757, 149.243], [-20.05, 148.92], [-20.276, 148.755]] },
   { day: 6, pts: [[-20.268, 148.718], [-20.285, 148.69], [-20.36, 148.63], [-20.402, 148.581], [-20.495, 148.552]] },
